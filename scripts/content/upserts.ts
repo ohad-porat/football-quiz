@@ -233,7 +233,10 @@ export function upsertPlayer(db: ContentDb, input: PlayerInput): number {
   return row.id;
 }
 
-/** Adds an alias; curated aliases are never deleted by import helpers. */
+/**
+ * Adds an alias without duplicates.
+ * Curated always wins: import never demotes curated; curated promotes an existing import row.
+ */
 export function ensurePlayerAlias(
   db: ContentDb,
   playerId: number,
@@ -241,11 +244,21 @@ export function ensurePlayerAlias(
   source: 'import' | 'curated' = 'import',
 ): void {
   const now = nowIso();
+  if (source === 'curated') {
+    db.prepare(
+      `INSERT INTO player_aliases (player_id, alias, source, created_at)
+       VALUES (@playerId, @alias, 'curated', @now)
+       ON CONFLICT(player_id, alias) DO UPDATE SET
+         source = 'curated'`,
+    ).run({ playerId, alias, now });
+    return;
+  }
+
   db.prepare(
     `INSERT INTO player_aliases (player_id, alias, source, created_at)
-     VALUES (@playerId, @alias, @source, @now)
+     VALUES (@playerId, @alias, 'import', @now)
      ON CONFLICT(player_id, alias) DO NOTHING`,
-  ).run({ playerId, alias, source, now });
+  ).run({ playerId, alias, now });
 }
 
 export function upsertMatch(db: ContentDb, input: MatchInput): number {

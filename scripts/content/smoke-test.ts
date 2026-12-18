@@ -105,13 +105,29 @@ try {
   assert(player.lastname === 'Saka', 'curated lastname preserved');
 
   ensurePlayerAlias(db, playerId, 'Saka', 'curated');
-  ensurePlayerAlias(db, playerId, 'Saka', 'import'); // no-op / no duplicate
+  ensurePlayerAlias(db, playerId, 'Saka', 'import'); // must not demote curated
+  const curatedAlias = db
+    .prepare(
+      `SELECT source FROM player_aliases WHERE player_id = ? AND alias = ?`,
+    )
+    .get(playerId, 'Saka') as { source: string };
+  assert(curatedAlias.source === 'curated', 'import must not demote curated alias');
+
+  ensurePlayerAlias(db, playerId, 'Bukayo', 'import');
+  ensurePlayerAlias(db, playerId, 'Bukayo', 'curated'); // promote import → curated
+  const promotedAlias = db
+    .prepare(
+      `SELECT source FROM player_aliases WHERE player_id = ? AND alias = ?`,
+    )
+    .get(playerId, 'Bukayo') as { source: string };
+  assert(promotedAlias.source === 'curated', 'curated promotes existing import alias');
+
   const aliasCount = (
     db
       .prepare(`SELECT COUNT(*) AS c FROM player_aliases WHERE player_id = ?`)
       .get(playerId) as { c: number }
   ).c;
-  assert(aliasCount === 1, 'alias unique per player');
+  assert(aliasCount === 2, 'alias unique per player');
 
   db.close();
   console.log('content smoke-test passed');
