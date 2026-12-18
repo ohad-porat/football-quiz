@@ -40,3 +40,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# SQLite sidecars (commit assets/content.sqlite; ignore WAL)
+*.sqlite-wal
+*.sqlite-shm
