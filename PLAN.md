@@ -2,7 +2,7 @@
 
 > Working title in-app: **The Great Football Quiz** (may change before store release).  
 > Repo / folder: `football-quiz`.  
-> Status: **Approved.** M0 complete; next up M1 (content pipeline).
+> Status: **Approved.** M0 complete. M1 split into M1.1–M1.4.
 
 **Goal:** Ship an offline-first football quiz app (Android + iOS), starting with Guess the Lineup (Premier League), then expand games, competitions, languages, and online leaderboards in later releases.
 
@@ -153,12 +153,28 @@ Each milestone should end with something you can run on **simulator** and, when 
 - **Test:** app opens on Android emulator + one APK install on phone.
 
 ### M1 — Content pipeline (PL, ~2 seasons)
-- API-Football client + env key (never commit secrets).
-- Import clubs, players, matches, lineups, formations for 2 finished PL seasons.
-- Upsert + dedupe by external IDs; skip/preserve curated fields.
-- Ship `content.sqlite` (or generate into `assets/`).
-- Validation script: counts, matches missing 11+11, missing formations.
-- **Test:** CLI report looks sane; open DB and spot-check 2–3 known matches.
+
+Broken into reviewable tickets (each = branch + PR):
+
+#### M1.1 — Schema + empty DB
+- SQLite schema for competitions, seasons, clubs, players, aliases, matches, lineups.
+- Curated-safe upsert helpers (re-import must not overwrite hand fixes).
+- Script to create empty `assets/content.sqlite`.
+- **Test:** empty DB opens; upsert smoke test preserves curated fields.
+
+#### M1.2 — API client
+- API-Football TypeScript client, env key, rate-limit/backoff, `.env.example`.
+- **Test:** dry-fetch PL fixtures for one season (logged, not necessarily written).
+
+#### M1.3 — Import pipeline
+- Import clubs/players/matches/lineups/formations for ~2 finished PL seasons.
+- Idempotent upserts by stable API IDs; curated fields preserved.
+- **Test:** re-run import without duplicates or clobbering curated edits.
+
+#### M1.4 — Validate + ship
+- Validation CLI (counts, missing 11+11, missing formations).
+- Generate/ship filled `assets/content.sqlite`.
+- **Test:** report looks sane; spot-check 2–3 known matches.
 
 ### M2 — Match picker
 - List/search matches (team name, season).

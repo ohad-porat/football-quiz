@@ -8,6 +8,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "content:init": "tsx scripts/content/init.ts",
+    "content:smoke": "tsx scripts/content/smoke-test.ts",
     "build:android:apk": "npx eas-cli build --platform android --profile preview",
     "build:android:dev": "npx eas-cli build --platform android --profile development"
   },
@@ -28,7 +30,10 @@
     "react-native-screens": "~4.31.0"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
     "@types/react": "~19.3.0",
+    "better-sqlite3": "^13.2.0",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3"
   },
   "private": true
