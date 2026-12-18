@@ -1,17 +1,25 @@
 {
   "expo": {
-    "name": "football-quiz-tmp",
-    "slug": "football-quiz-tmp",
+    "name": "The Great Football Quiz",
+    "slug": "football-quiz",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "footballquiz",
+    "newArchEnabled": true,
+    "plugins": ["expo-router", "expo-font"],
+    "experiments": {
+      "typedRoutes": true
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.greatfootballquiz.app"
     },
     "android": {
+      "package": "com.greatfootballquiz.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B3D2E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

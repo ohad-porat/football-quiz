@@ -1,0 +1,302 @@
+# The Great Football Quiz — Plan
+
+> Working title in-app: **The Great Football Quiz** (may change before store release).  
+> Repo / folder: `football-quiz`.  
+> Status: **Approved.** M0 complete; next up M1 (content pipeline).
+
+**Goal:** Ship an offline-first football quiz app (Android + iOS), starting with Guess the Lineup (Premier League), then expand games, competitions, languages, and online leaderboards in later releases.
+
+---
+
+## 1. Decisions locked in
+
+| Topic | Decision |
+|---|---|
+| Platforms | Android + iOS; Mac-only development |
+| Testing | Emulators day-to-day; **installable APK** for real-device / offline (not Expo Go); phone pass before store updates |
+| First public release | Google Play **and** App Store |
+| Monetization (v1) | Free — no ads, no IAP |
+| Online | Offline only at first; **online leaderboards later**; no multiplayer / vs |
+| Language (v1) | English UI + English-oriented names; **i18n later** (Hebrew + RTL, then more) |
+| First game | **Guess the Lineup** only |
+| First data | **Premier League only**, ~**2 finished seasons** via **API-Football free tier** |
+| Paid API | **Do not pay for MVP.** Later: ~1 month Pro for big multi-league historical dump, then cancel; free for occasional catch-up |
+| Match discovery | Browse/search + **Random** over imported set; **Classics / featured** later |
+| Modes | **Timed** and **Unlimited** |
+| Hints | Tap empty pitch slot → reveal **first letter** of matchable name; **unlimited hints**, each **costs points** |
+| Give up | Always available → full lineups + what you missed |
+| Scoring | Simple: points per correct name + time bonus when finished (timed); tune after playtesting |
+| Personal records | Overall **Timed top 10** and **Unlimited top 10** (not per-match). End screen shows place **only if** the run made top 10 |
+| Display name | None locally; accounts + display name only when online boards exist |
+| Positions | Formations on pitch only — **no** per-player position guessing in v1 |
+
+---
+
+## 2. Recommended stack (and why)
+
+### App
+- **Expo (React Native) + TypeScript**
+  - One codebase for Android + iOS; EAS Build → APK/AAB/IPA for offline testing and stores.
+  - Same language as the data pipeline; fastest path given product shape (content + rules, not ultra-custom native UI).
+  - Flutter remains a viable alternative if Dart/UI craft were a primary goal; not the better default here.
+
+### On-device data
+- **SQLite** (e.g. `expo-sqlite` or equivalent)
+  - Owns competitions, matches, lineups, players, aliases, later clubs/crests/stadiums metadata.
+  - Plenty for multi-league history; not a substitute for a future **server** user DB.
+
+### Media (later games; prepare mentally now)
+- DB stores **paths / source URLs / hashes**; image bytes live on disk (bundled pack or downloaded cache).
+- Runtime should work **offline** from local files once content is on device.
+
+### Data tooling (local, manual)
+- **Node/TypeScript scripts** in-repo:
+  - Pull from **API-Football** (build-time only — not called by the app at runtime).
+  - Normalize → **upsert** into SQLite (stable external IDs).
+  - Never create duplicate players/clubs; never blindly overwrite hand-fixed fields.
+- Occasional commands: `import-season`, `update-league`, `validate-db`, etc.
+
+### Future online (not in MVP)
+- Separate backend (auth + Postgres or similar) for users / global leaderboards.
+- Keep **My best runs** (device) and **Online leaderboard** as separate UX surfaces forever.
+
+---
+
+## 3. Architecture (high level)
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  Dev machine                                            │
+│  scripts/  →  API-Football  →  normalize/upsert         │
+│                         ↓                               │
+│              content.sqlite + asset manifest            │
+└──────────────────────────┬──────────────────────────────┘
+                           │ ship / bundle with app
+                           ▼
+┌─────────────────────────────────────────────────────────┐
+│  Mobile app (Expo)                                      │
+│  UI → game engine → name matcher → SQLite (read)        │
+│  personal_runs → local SQLite (write)                   │
+└─────────────────────────────────────────────────────────┘
+```
+
+**Principles**
+- App is offline-first; quiz content is a versioned snapshot you build and ship.
+- Import is **idempotent**: re-running an import updates gaps, preserves curated overrides.
+- Game rules (scoring, hints, matching) live in testable TypeScript modules, not only in UI.
+
+---
+
+## 4. Guess the Lineup — MVP product spec
+
+### Flow
+1. Home → Guess the Lineup.
+2. Pick mode: Timed / Unlimited.
+3. Pick match: search/browse (team, season, date) or Random.
+4. See match info + both formations on a pitch (22 empty slots).
+5. Type player names in any order; forgiving matcher fills the correct slot(s).
+6. Hints: tap empty slot → first letter; points penalty.
+7. Give up or complete → results: full lineups, misses, score; top-10 place line only if earned.
+8. Personal bests screen: Timed top 10 / Unlimited top 10 (overall), each row shows match + score (+ time if useful).
+
+### Name matching (v1 rules)
+Accept:
+- Full name, surname-only where unambiguous in that match’s 22.
+- Missing accents / case / minor typos (fuzzy threshold — tune with fixtures).
+- Mononyms used as the known name (Ronaldinho, Kaká).
+
+Reject:
+- Nicknames like “R9” unless we later add an explicit alias (out of scope for auto-import).
+
+Implementation sketch: normalize (NFKD, strip diacritics) → exact alias/canonical → surname match within match roster → light fuzzy (e.g. Levenshtein) with conservative threshold → if two players collide, require more specificity.
+
+### Scoring (initial, tunable)
+- +N per newly correct player.
+- Timed: time bonus on completion (faster → higher), formula TBD in implementation (keep one function, easy to tweak).
+- Hint: −M points per hint (floor at 0 or allow negative — decide in milestone playtest; prefer floor at 0).
+- Unlimited: no time bonus; completion-focused.
+
+---
+
+## 5. Data model (MVP sketch)
+
+**Content (imported, mostly read-only in app)**
+- `competitions` — e.g. Premier League
+- `seasons`
+- `clubs` — stable `api_football_id`, name, short name, optional crest path later
+- `players` — stable id, display name, mononym flag, curated lock fields
+- `player_aliases` — alternate spellings / surnames we accept
+- `matches` — date, home/away, score optional, season, venue optional
+- `match_lineups` — team, formation string, ordered/startXI with optional grid from API
+- `content_meta` — schema/content version, import timestamps
+
+**Curated overrides**
+- Flag or side table so re-import **does not** clobber hand fixes (names, aliases, formations).
+
+**Local player progress**
+- `runs` — mode, match_id, score, duration_ms, completed, hints_used, finished_at
+- Derive Timed / Unlimited top 10 from `runs` (or maintain a trimmed table).
+
+**Images (post-MVP tables, same DB)**
+- `clubs.crest_*`, `stadiums` + photo paths/URLs — metadata only in SQLite.
+
+---
+
+## 6. MVP milestones (build & test one at a time)
+
+Each milestone should end with something you can run on **simulator** and, when relevant, an **APK on your phone**.
+
+### M0 — Repo & app shell
+- Expo TypeScript app named/branded **The Great Football Quiz**.
+- Basic navigation stub (Home).
+- EAS (or local) **Android installable build** path documented.
+- **Test:** app opens on Android emulator + one APK install on phone.
+
+### M1 — Content pipeline (PL, ~2 seasons)
+- API-Football client + env key (never commit secrets).
+- Import clubs, players, matches, lineups, formations for 2 finished PL seasons.
+- Upsert + dedupe by external IDs; skip/preserve curated fields.
+- Ship `content.sqlite` (or generate into `assets/`).
+- Validation script: counts, matches missing 11+11, missing formations.
+- **Test:** CLI report looks sane; open DB and spot-check 2–3 known matches.
+
+### M2 — Match picker
+- List/search matches (team name, season).
+- Random match.
+- **Test:** find a club’s games; Random returns imported fixtures only.
+
+### M3 — Pitch UI + lineup reveal (no guessing yet)
+- Render both formations / 22 slots from data (use API grid when present; sensible fallback from formation string).
+- Debug/dev control to reveal all names (for layout QA).
+- **Test:** several matches look correct on phone-sized screens.
+
+### M4 — Guessing + name matcher
+- Single input; correct guesses fill slots; progress X/22.
+- Unit tests for matching cases (surname, accents, typo, mononym, ambiguous surname).
+- **Test:** play one match on emulator; intentional typos/accents behave as designed.
+
+### M5 — Modes, timer, scoring, hints, give up
+- Timed vs Unlimited.
+- Hint on slot tap (first letter) + point cost.
+- Give up → results screen (full lineups, misses, score).
+- **Test:** full round both modes on phone APK.
+
+### M6 — Personal bests
+- Persist runs; overall Timed / Unlimited top 10.
+- End screen place line only when in top 10.
+- **Test:** force a few scores; order and place line correct; survives app restart.
+
+### M7 — Polish for store-ready Lineup MVP
+- Empty/error states, keyboard UX, basic accessibility, app icon/splash, English copy pass.
+- Content version shown in settings (for support).
+- Release checklist: Play + App Store assets, privacy text (offline, no accounts).
+- **Test:** release-candidate APK/IPA; full playtest on physical Android; iOS Simulator + device if available.
+
+### M8 — Public release
+- Submit Google Play + App Store.
+- Tag content + app version together.
+
+**MVP done when:** public Lineup quiz, PL (~2 seasons), offline, personal bests, both stores.
+
+---
+
+## 7. Post-MVP roadmap (do not lose these)
+
+Track expansions as separate releases. Order below is suggested, not rigid.
+
+### Content & Lineup expansions
+- [ ] **Pro month dump:** deep PL history + top-5 leagues + UCL + Europa/UEFA Cup (as far as lineups allow).
+- [ ] League / competition picker for Guess the Lineup.
+- [ ] Championship, other 2nd tiers where lineup coverage is solid.
+- [ ] **Ligat Ha'al** (validate lineup coverage per season before promising).
+- [ ] Free-tier periodic updates for leagues you already track.
+- [ ] **Classics / featured** match flag + short curated list (hand and/or heuristics).
+- [ ] Richer aliases (known one-names, common misspellings) without accepting slang nicknames by default.
+- [ ] Optional: per-slot position guessing later.
+
+### Game 2 — Guess the Crest
+- [ ] Club crest assets (licensed / owned pipeline) + local files.
+- [ ] Type club name with same forgiving matcher.
+- [ ] Rounds (~10); score = accuracy + speed.
+- [ ] Continent (and later country) filters.
+
+### Game 3 — Geography
+- [ ] Crest and/or stadium photo → tap country on map.
+- [ ] Continent filter → show **that continent’s map only**.
+- [ ] Rounds (~10); score = accuracy + speed.
+- [ ] Evaluate map library early on a spike (Expo-friendly).
+
+### Platform & product
+- [ ] **i18n:** Hebrew + RTL first; then Spanish, French, Portuguese, Russian, Arabic, …
+- [ ] Localized club/player **aliases** per language where needed.
+- [ ] Online accounts + display names.
+- [ ] **Online leaderboards** (separate from My best runs).
+- [ ] Optional submit-to-online after a run when logged in.
+- [ ] Monetization revisit only if traction (ads / IAP / etc.) — not designed now.
+- [ ] On-demand content packs if app binary grows too large (DB + images).
+- [ ] Settings: clear personal runs, content version, legal.
+
+### Engineering hygiene (ongoing)
+- [ ] Content schema migrations + versioning.
+- [ ] Import dry-run / diff reports before applying.
+- [ ] Matcher regression fixtures from real mis-guesses.
+- [ ] CI: unit tests + typecheck; optional Maestro/Detox smoke later.
+
+---
+
+## 8. Tooling & workflow
+
+| Need | Approach |
+|---|---|
+| Daily UI work | Android emulator + iOS Simulator on Mac |
+| Offline / away from desk | EAS preview (or local) **APK** installed on phone |
+| Secrets | `.env` / EAS secrets for API-Football key — gitignored |
+| Quality | TypeScript strict, unit tests for matcher + scoring |
+| Stores | EAS Submit when releasing |
+
+### Android installable APK (offline / car testing)
+
+Do **not** rely on Expo Go for away-from-desk testing. Use an EAS **preview** APK:
+
+1. One-time: create an Expo account, then from the repo run `npx eas-cli login` and `npx eas-cli build:configure` if prompted ( `eas.json` is already present).
+2. Build: `npm run build:android:apk`  
+   (same as `eas build --platform android --profile preview` — produces an **APK**.)
+3. When the build finishes, download the APK from the Expo dashboard / build URL and install on your phone (may need “install unknown apps” allowed for the browser/file manager).
+4. Day-to-day iteration: `npm start` + Android emulator / iOS Simulator. Rebuild APK when you need a standalone binary again.
+
+Profiles in `eas.json`:
+- `preview` → internal **APK** (phone testing)
+- `development` → dev client (optional later)
+- `production` → Play Store **AAB**
+
+---
+
+## 9. Open tweaks (decide during implementation, not blockers)
+
+- Exact points per player / hint / time-bonus curve.
+- Ambiguous surname UX (toast: “Be more specific”).
+- Whether Give up in timed mode still writes a run (recommend: yes, as incomplete/low score or separate flag — pick in M5/M6).
+- Minimum fuzzy distance vs false positives (data-driven from tests).
+
+---
+
+## 10. Approval gate
+
+**No application code until this plan is approved** (with any edits you want).
+
+Reply with:
+- **Approved** — start M0, or
+- **Changes** — list edits to lock before coding.
+
+---
+
+## Quick reference — release train
+
+| Release | Ships |
+|---|---|
+| **MVP** | Lineup + PL (~2 seasons) + personal bests + both stores |
+| **Content++** | More seasons/leagues via Pro dump; competition filters |
+| **Crest** | Guess the Crest + continent filters |
+| **Geography** | Map quiz + continent maps |
+| **Global** | i18n (HE first) |
+| **Online** | Accounts + online leaderboards (local bests remain) |
