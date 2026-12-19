@@ -163,8 +163,8 @@ Broken into reviewable tickets (each = branch + PR):
 - [x] **Test:** empty DB opens; upsert smoke test preserves curated fields.
 
 #### M1.2 — API client
-- [ ] API-Football TypeScript client, env key, rate-limit/backoff, `.env.example`.
-- [ ] **Test:** dry-fetch PL fixtures for one season (logged, not necessarily written).
+- [x] API-Football TypeScript client, env key, rate-limit/backoff, `.env.example`.
+- [x] **Test:** dry-fetch PL fixtures for one season (logged, not necessarily written).
 
 #### M1.3 — Import pipeline
 - [ ] Import clubs/players/matches/lineups/formations for ~2 finished PL seasons.
