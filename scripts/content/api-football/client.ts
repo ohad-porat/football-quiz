@@ -19,6 +19,9 @@ export type FetchLike = (
 
 export type SleepFn = (ms: number) => Promise<void>;
 
+/** API-Football per-minute windows last one minute. */
+export const MINUTE_WINDOW_MS = 60_000;
+
 export type ApiFootballClientOptions = {
   apiKey: string;
   baseUrl?: string;
@@ -99,10 +102,55 @@ export function formatApiErrors(errors: unknown): string {
   }
 }
 
-/** Exponential backoff with full jitter. Attempt is 0-based. */
-export function backoffDelayMs(attempt: number, baseMs = 1000, maxMs = 30_000): number {
+/** Exponential backoff with full jitter and a floor so retries never fire immediately. */
+export function backoffDelayMs(
+  attempt: number,
+  baseMs = 1000,
+  maxMs = 30_000,
+  minMs = 250,
+): number {
   const exp = Math.min(maxMs, baseMs * 2 ** attempt);
-  return Math.floor(Math.random() * (exp + 1));
+  const jittered = Math.floor(Math.random() * (exp + 1));
+  return Math.max(minMs, jittered);
+}
+
+/**
+ * Parse `Retry-After` as seconds or an HTTP date.
+ * Returns null when the header is missing or unusable.
+ */
+export function parseRetryAfterMs(
+  headers: { get(name: string): string | null },
+  nowMs: number = Date.now(),
+): number | null {
+  const raw = headers.get('retry-after') ?? headers.get('Retry-After');
+  if (raw == null || raw.trim() === '') {
+    return null;
+  }
+  const trimmed = raw.trim();
+  const seconds = Number(trimmed);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.floor(seconds * 1000);
+  }
+  const dateMs = Date.parse(trimmed);
+  if (Number.isFinite(dateMs)) {
+    return Math.max(0, dateMs - nowMs);
+  }
+  return null;
+}
+
+export function rateLimitRetryDelayMs(
+  status: number,
+  attempt: number,
+  headers: { get(name: string): string | null },
+): number {
+  if (status === 429) {
+    const retryAfter = parseRetryAfterMs(headers);
+    if (retryAfter != null) {
+      return retryAfter;
+    }
+    return MINUTE_WINDOW_MS;
+  }
+  return backoffDelayMs(attempt);
 }
 
 function defaultSleep(ms: number): Promise<void> {
@@ -133,6 +181,8 @@ export class ApiFootballClient {
   private readonly throttlePauseMs: number;
 
   lastRateLimit: RateLimitInfo | null = null;
+  /** After a 429 wait, the next maybeThrottle would double-sleep on remaining=0. */
+  private skipNextThrottle = false;
 
   constructor(options: ApiFootballClientOptions) {
     if (!options.apiKey.trim()) {
@@ -176,6 +226,15 @@ export class ApiFootballClient {
       const rateLimit = parseRateLimitHeaders(response.headers);
       this.lastRateLimit = rateLimit;
 
+      if (response.status === 429 && rateLimit.dayRemaining === 0) {
+        throw new ApiFootballError(
+          'API-Football daily request quota exhausted',
+          response.status,
+          null,
+          rateLimit,
+        );
+      }
+
       if (response.status === 429 || (response.status >= 500 && response.status <= 599)) {
         if (attempt >= this.maxRetries) {
           throw new ApiFootballError(
@@ -185,9 +244,16 @@ export class ApiFootballClient {
             rateLimit,
           );
         }
-        const delay = backoffDelayMs(attempt);
+        const delay = rateLimitRetryDelayMs(
+          response.status,
+          attempt,
+          response.headers,
+        );
         attempt += 1;
         await this.sleep(delay);
+        if (response.status === 429) {
+          this.skipNextThrottle = true;
+        }
         continue;
       }
 
@@ -237,8 +303,16 @@ export class ApiFootballClient {
   }
 
   private async maybeThrottle(): Promise<void> {
+    if (this.skipNextThrottle) {
+      this.skipNextThrottle = false;
+      return;
+    }
     const info = this.lastRateLimit;
     if (!info) {
+      return;
+    }
+    if (info.minuteRemaining === 0) {
+      await this.sleep(MINUTE_WINDOW_MS);
       return;
     }
     if (
