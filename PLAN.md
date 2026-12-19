@@ -264,7 +264,8 @@ Working title only — rename before shipping.
 - [ ] Content schema migrations + versioning.
 - [ ] Import dry-run / diff reports before applying.
 - [ ] Matcher regression fixtures from real mis-guesses.
-- [ ] CI: unit tests + typecheck; optional Maestro/Detox smoke later.
+- [x] CI: unit tests + typecheck.
+- [ ] Optional Maestro/Detox smoke later.
 
 ---
 
