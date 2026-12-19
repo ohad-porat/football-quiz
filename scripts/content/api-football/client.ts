@@ -2,6 +2,7 @@ import {
   API_FOOTBALL_BASE_URL,
   type ApiFootballEnvelope,
   type ApiFootballFixture,
+  type ApiFootballLineup,
   type FixturesQuery,
   type RateLimitInfo,
 } from './types';
@@ -73,6 +74,14 @@ export function parseRateLimitHeaders(
     dayLimit: num('x-ratelimit-requests-limit'),
     dayRemaining: num('x-ratelimit-requests-remaining'),
   };
+}
+
+export function isRateLimitError(errors: unknown): boolean {
+  if (!errors || typeof errors !== 'object' || Array.isArray(errors)) {
+    return false;
+  }
+  const rateLimit = (errors as { rateLimit?: unknown }).rateLimit;
+  return typeof rateLimit === 'string' && rateLimit.length > 0;
 }
 
 export function hasApiErrors(errors: unknown): boolean {
@@ -205,6 +214,13 @@ export class ApiFootballClient {
     return envelope.response;
   }
 
+  async getFixtureLineups(fixtureId: number): Promise<ApiFootballLineup[]> {
+    const envelope = await this.request<ApiFootballLineup[]>('/fixtures/lineups', {
+      fixture: fixtureId,
+    });
+    return envelope.response;
+  }
+
   async request<T>(
     path: string,
     params: Record<string, string | number | boolean | undefined> = {},
@@ -278,6 +294,30 @@ export class ApiFootballClient {
           envelope?.errors ?? body,
           rateLimit,
         );
+      }
+
+      if (envelope && isRateLimitError(envelope.errors)) {
+        if (rateLimit.dayRemaining === 0) {
+          throw new ApiFootballError(
+            'API-Football daily request quota exhausted',
+            response.status,
+            envelope.errors,
+            rateLimit,
+          );
+        }
+        if (attempt >= this.maxRetries) {
+          throw new ApiFootballError(
+            `API-Football rate limit after ${attempt + 1} attempts`,
+            429,
+            envelope.errors,
+            rateLimit,
+          );
+        }
+        const delay = rateLimitRetryDelayMs(429, attempt, response.headers);
+        attempt += 1;
+        await this.sleep(delay);
+        this.skipNextThrottle = true;
+        continue;
       }
 
       if (envelope && hasApiErrors(envelope.errors)) {

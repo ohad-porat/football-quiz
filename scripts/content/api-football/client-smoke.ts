@@ -8,6 +8,7 @@ import {
   MINUTE_WINDOW_MS,
   backoffDelayMs,
   hasApiErrors,
+  isRateLimitError,
   parseRateLimitHeaders,
   parseRetryAfterMs,
 } from './client';
@@ -50,6 +51,11 @@ async function main(): Promise<void> {
   assert(hasApiErrors({}) === false, 'empty errors object');
   assert(hasApiErrors({ token: 'invalid' }) === true, 'errors object');
   assert(hasApiErrors(['plan']) === true, 'errors array');
+  assert(
+    isRateLimitError({ rateLimit: 'Too many requests.' }) === true,
+    'rateLimit envelope',
+  );
+  assert(isRateLimitError({ plan: 'no' }) === false, 'non-rateLimit envelope');
 
   // --- backoff stays within bounds ---
   {
@@ -262,6 +268,76 @@ async function main(): Promise<void> {
       assert(String(err.message).includes('not available'), 'error message');
     }
     assert(threw, 'expected API error envelope to throw');
+  }
+
+  // --- HTTP 200 with errors.rateLimit retries like 429 ---
+  {
+    const sleeps: number[] = [];
+    let calls = 0;
+    const client = new ApiFootballClient({
+      apiKey: 'test-key',
+      maxRetries: 2,
+      throttleWhenMinuteRemainingAtOrBelow: -1,
+      sleep: async (ms) => {
+        sleeps.push(ms);
+      },
+      fetchImpl: async () => {
+        calls += 1;
+        if (calls === 1) {
+          return {
+            ok: true,
+            status: 200,
+            headers: headerMap({
+              'X-RateLimit-Limit': '10',
+              'X-RateLimit-Remaining': '0',
+              'x-ratelimit-requests-limit': '100',
+              'x-ratelimit-requests-remaining': '50',
+            }),
+            text: async () =>
+              JSON.stringify({
+                get: 'fixtures',
+                parameters: {},
+                errors: {
+                  rateLimit:
+                    'Too many requests. Your rate limit is 10 requests per minute.',
+                },
+                results: 0,
+                paging: { current: 1, total: 1 },
+                response: [],
+              }),
+            json: async () => ({}),
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          headers: headerMap({
+            'X-RateLimit-Limit': '10',
+            'X-RateLimit-Remaining': '9',
+            'x-ratelimit-requests-limit': '100',
+            'x-ratelimit-requests-remaining': '49',
+          }),
+          text: async () =>
+            JSON.stringify({
+              get: 'fixtures',
+              parameters: {},
+              errors: [],
+              results: 1,
+              paging: { current: 1, total: 1 },
+              response: [{ fixture: { id: 1 } }],
+            }),
+          json: async () => ({}),
+        };
+      },
+    });
+
+    const fixtures = await client.getFixtures({ league: 39, season: 2024 });
+    assert(calls === 2, `expected 2 calls after envelope rate limit, got ${calls}`);
+    assert(
+      sleeps.some((ms) => ms >= MINUTE_WINDOW_MS),
+      `expected minute-window wait, got ${JSON.stringify(sleeps)}`,
+    );
+    assert(fixtures.length === 1, 'fixture returned after envelope rate-limit retry');
   }
 
   // --- throttle when minute remaining is low ---

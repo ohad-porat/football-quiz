@@ -23,3 +23,5 @@ jobs:
         run: npm run content:smoke
       - name: API client smoke
         run: npm run content:api-smoke
+      - name: Import smoke
+        run: npm run content:import-smoke
