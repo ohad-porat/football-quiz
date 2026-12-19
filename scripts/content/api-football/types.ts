@@ -48,6 +48,17 @@ export type ApiFootballTeamRef = {
   winner: boolean | null;
 };
 
+export type ApiFootballPlayerProfile = {
+  id: number;
+  name: string;
+  firstname: string | null;
+  lastname: string | null;
+};
+
+export type ApiFootballPlayersEntry = {
+  player: ApiFootballPlayerProfile;
+};
+
 export type ApiFootballLineupPlayer = {
   id: number;
   name: string;

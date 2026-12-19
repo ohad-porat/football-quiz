@@ -426,6 +426,105 @@ async function main(): Promise<void> {
     );
   }
 
+  // --- team-season players paginates ---
+  {
+    const requested: string[] = [];
+    const client = new ApiFootballClient({
+      apiKey: 'test-key',
+      throttleWhenMinuteRemainingAtOrBelow: -1,
+      sleep: async () => {},
+      fetchImpl: async (url) => {
+        requested.push(url);
+        const page = new URL(url).searchParams.get('page') ?? '1';
+        const id = page === '1' ? 11 : 22;
+        return {
+          ok: true,
+          status: 200,
+          headers: headerMap({
+            'X-RateLimit-Limit': '10',
+            'X-RateLimit-Remaining': '9',
+            'x-ratelimit-requests-limit': '100',
+            'x-ratelimit-requests-remaining': '90',
+          }),
+          text: async () =>
+            JSON.stringify({
+              get: 'players',
+              parameters: {},
+              errors: [],
+              results: 1,
+              paging: { current: Number(page), total: 2 },
+              response: [
+                {
+                  player: {
+                    id,
+                    name: `P. Player${id}`,
+                    firstname: 'Pat',
+                    lastname: `Player${id}`,
+                  },
+                },
+              ],
+            }),
+          json: async () => ({}),
+        };
+      },
+    });
+
+    const players = await client.getTeamSeasonPlayers(42, 2024, 39);
+    assert(players.length === 2, `expected 2 paginated players, got ${players.length}`);
+    assert(players[0]?.id === 11 && players[1]?.id === 22, 'player pages concatenated');
+    assert(requested.length === 2, `expected 2 player pages, got ${requested.length}`);
+  }
+
+  // --- free plan: never request /players page 4 ---
+  {
+    const pages: string[] = [];
+    const client = new ApiFootballClient({
+      apiKey: 'test-key',
+      throttleWhenMinuteRemainingAtOrBelow: -1,
+      sleep: async () => {},
+      fetchImpl: async (url) => {
+        const page = new URL(url).searchParams.get('page') ?? '1';
+        pages.push(page);
+        return {
+          ok: true,
+          status: 200,
+          headers: headerMap({
+            'X-RateLimit-Limit': '10',
+            'X-RateLimit-Remaining': '9',
+            'x-ratelimit-requests-limit': '100',
+            'x-ratelimit-requests-remaining': '90',
+          }),
+          text: async () =>
+            JSON.stringify({
+              get: 'players',
+              parameters: {},
+              errors: [],
+              results: 1,
+              paging: { current: Number(page), total: 4 },
+              response: [
+                {
+                  player: {
+                    id: Number(page),
+                    name: `P. Player${page}`,
+                    firstname: 'Pat',
+                    lastname: `Player${page}`,
+                  },
+                },
+              ],
+            }),
+          json: async () => ({}),
+        };
+      },
+    });
+
+    const players = await client.getTeamSeasonPlayers(42, 2024, 39);
+    assert(players.length === 3, `expected 3 capped pages, got ${players.length}`);
+    assert(
+      pages.join(',') === '1,2,3',
+      `expected pages 1-3 only, got ${pages.join(',')}`,
+    );
+  }
+
   console.log('api-football client smoke-test passed');
 }
 

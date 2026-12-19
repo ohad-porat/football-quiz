@@ -3,6 +3,8 @@ import {
   type ApiFootballEnvelope,
   type ApiFootballFixture,
   type ApiFootballLineup,
+  type ApiFootballPlayerProfile,
+  type ApiFootballPlayersEntry,
   type FixturesQuery,
   type RateLimitInfo,
 } from './types';
@@ -22,6 +24,9 @@ export type SleepFn = (ms: number) => Promise<void>;
 
 /** API-Football per-minute windows last one minute. */
 export const MINUTE_WINDOW_MS = 60_000;
+
+/** Free API-Football plans reject `/players` pages above 3. */
+export const FREE_PLAN_MAX_PLAYERS_PAGE = 3;
 
 export type ApiFootballClientOptions = {
   apiKey: string;
@@ -219,6 +224,41 @@ export class ApiFootballClient {
       fixture: fixtureId,
     });
     return envelope.response;
+  }
+
+  async getTeamSeasonPlayers(
+    teamId: number,
+    season: number,
+    leagueId: number,
+  ): Promise<ApiFootballPlayerProfile[]> {
+    const players: ApiFootballPlayerProfile[] = [];
+    let page = 1;
+    let total = 1;
+    do {
+      const envelope = await this.request<ApiFootballPlayersEntry[]>('/players', {
+        team: teamId,
+        season,
+        league: leagueId,
+        page,
+      });
+      for (const entry of envelope.response) {
+        players.push(entry.player);
+      }
+      total = Math.min(
+        envelope.paging?.total ?? 1,
+        FREE_PLAN_MAX_PLAYERS_PAGE,
+      );
+      page += 1;
+    } while (page <= total);
+    return players;
+  }
+
+  async getPlayerProfile(playerId: number): Promise<ApiFootballPlayerProfile | null> {
+    const envelope = await this.request<Array<{ player: ApiFootballPlayerProfile }>>(
+      '/players/profiles',
+      { player: playerId },
+    );
+    return envelope.response[0]?.player ?? null;
   }
 
   async request<T>(

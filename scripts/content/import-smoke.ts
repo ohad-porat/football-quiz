@@ -8,7 +8,7 @@ import path from 'node:path';
 
 import type { ApiFootballFixture, ApiFootballLineup } from './api-football/types';
 import { initEmptyContentDb, openContentDb } from './db';
-import { aliasesForDisplayName } from './import/names';
+import { aliasesForDisplayName, resolveImportedPlayer } from './import/names';
 import { importBigSixSlice } from './import/pipeline';
 import { BIG_SIX_IDS, selectBigSixSlice } from './import/slice';
 
@@ -106,6 +106,51 @@ async function main(): Promise<void> {
     'particle surname alias',
   );
   assert(aliasesForDisplayName('Jorginho').includes('Jorginho'), 'mononym alias');
+  assert(
+    aliasesForDisplayName('Son Heung-Min').includes('Son'),
+    'family-name-first alias',
+  );
+
+  const saka = resolveImportedPlayer('B. Saka', {
+    name: 'B. Saka',
+    firstname: 'Bukayo Ayoyinka Temidayo',
+    lastname: 'Saka',
+  });
+  assert(saka.displayName === 'Bukayo Saka', 'full display name from profile');
+  assert(saka.firstname === 'Bukayo', 'common first name');
+  assert(saka.lastname === 'Saka', 'lastname');
+  assert(saka.aliases.includes('Bukayo Saka'), 'full-name alias');
+  assert(saka.aliases.includes('Bukayo'), 'first-name alias');
+  assert(saka.aliases.includes('Saka'), 'surname alias');
+  assert(saka.aliases.includes('B. Saka'), 'lineup abbreviation alias');
+
+  const son = resolveImportedPlayer('Son Heung-Min', {
+    name: 'Son Heung-Min',
+    firstname: 'Heung-Min',
+    lastname: 'Son',
+  });
+  assert(son.displayName === 'Son Heung-Min', 'keep known family-name-first display');
+  assert(son.aliases.includes('Son'), 'Son alias');
+  assert(son.aliases.includes('Heung-Min'), 'given-name alias');
+
+  const salah = resolveImportedPlayer('M. Salah', {
+    name: 'M. Salah',
+    firstname: 'Mohamed',
+    lastname: 'Salah Hamed Mahrous Ghaly',
+  });
+  assert(salah.displayName === 'Mohamed Salah', 'quiz display uses lineup surname');
+  assert(salah.lastname === 'Salah Hamed Mahrous Ghaly', 'store legal lastname');
+  assert(salah.aliases.includes('Salah'), 'football surname alias');
+  assert(salah.aliases.includes('M. Salah'), 'lineup abbreviation alias');
+
+  const ederson = resolveImportedPlayer('Ederson', {
+    name: 'Ederson',
+    firstname: 'Ederson',
+    lastname: 'Santana de Moraes',
+  });
+  assert(ederson.displayName === 'Ederson', 'keep mononym lineup display');
+  assert(ederson.isMononym, 'mononym flag');
+  assert(ederson.aliases.includes('Ederson'), 'mononym alias');
 
   const games: ApiFootballFixture[] = [
     fixture(1, 1, CLUBS[2], CLUBS[3]), // Arsenal vs Tottenham
@@ -137,6 +182,19 @@ async function main(): Promise<void> {
       }
       return lineupsFor(row);
     },
+    getTeamSeasonPlayers: async (teamId: number) =>
+      startXI(teamId).map((entry) => ({
+        id: entry.player.id,
+        name: entry.player.name,
+        firstname: entry.player.name === 'Jorginho' ? 'Jorginho' : 'Pat',
+        lastname: entry.player.name === 'Jorginho' ? 'Jorginho' : entry.player.name.replace(/^P\.\s+/, ''),
+      })),
+    getPlayerProfile: async (playerId: number) => ({
+      id: playerId,
+      name: `P. Player${playerId}`,
+      firstname: 'Pat',
+      lastname: `Player${playerId}`,
+    }),
   };
 
   try {
@@ -153,6 +211,18 @@ async function main(): Promise<void> {
     assert(matches1 === 6, `expected 6 matches, got ${matches1}`);
     assert(clubs1 === 6, `expected 6 clubs, got ${clubs1}`);
     assert(lineupPlayers1 === 6 * 22, `expected 132 lineup slots, got ${lineupPlayers1}`);
+    const named = openContentDb(tmpDb);
+    const enriched = named
+      .prepare(
+        `SELECT display_name, firstname, lastname FROM players WHERE display_name LIKE 'Pat %' LIMIT 1`,
+      )
+      .get() as { display_name: string; firstname: string; lastname: string } | undefined;
+    named.close();
+    assert(enriched?.firstname === 'Pat', 'import stores firstname from player profile');
+    assert(
+      Boolean(enriched?.display_name.startsWith('Pat ')),
+      'import stores full display name',
+    );
 
     const db = openContentDb(tmpDb);
     const arsenal = db
