@@ -1,0 +1,93 @@
+/** Premier League on API-Football. */
+export const PREMIER_LEAGUE_ID = 39;
+
+export const API_FOOTBALL_BASE_URL = 'https://v3.football.api-sports.io';
+
+export type ApiFootballEnvelope<T> = {
+  get: string;
+  parameters: Record<string, string>;
+  errors: unknown;
+  results: number;
+  paging: { current: number; total: number };
+  response: T;
+};
+
+export type RateLimitInfo = {
+  /** Per-minute cap (`X-RateLimit-Limit`). */
+  minuteLimit: number | null;
+  /** Remaining calls this minute (`X-RateLimit-Remaining`). */
+  minuteRemaining: number | null;
+  /** Daily quota (`x-ratelimit-requests-limit`). */
+  dayLimit: number | null;
+  /** Remaining calls today (`x-ratelimit-requests-remaining`). */
+  dayRemaining: number | null;
+};
+
+export type FixturesQuery = {
+  league?: number;
+  season?: number;
+  id?: number;
+  ids?: string;
+  team?: number;
+  date?: string;
+  from?: string;
+  to?: string;
+  round?: string;
+  status?: string;
+  timezone?: string;
+  live?: string;
+  last?: number;
+  next?: number;
+  venue?: number;
+};
+
+export type ApiFootballTeamRef = {
+  id: number;
+  name: string;
+  logo: string | null;
+  winner: boolean | null;
+};
+
+export type ApiFootballFixture = {
+  fixture: {
+    id: number;
+    referee: string | null;
+    timezone: string;
+    date: string;
+    timestamp: number;
+    venue: {
+      id: number | null;
+      name: string | null;
+      city: string | null;
+    };
+    status: {
+      long: string;
+      short: string;
+      elapsed: number | null;
+      extra: number | null;
+    };
+  };
+  league: {
+    id: number;
+    name: string;
+    country: string;
+    logo: string | null;
+    flag: string | null;
+    season: number;
+    round: string;
+  };
+  teams: {
+    home: ApiFootballTeamRef;
+    away: ApiFootballTeamRef;
+  };
+  goals: {
+    home: number | null;
+    away: number | null;
+  };
+  score: {
+    halftime: { home: number | null; away: number | null };
+    fulltime: { home: number | null; away: number | null };
+    extratime: { home: number | null; away: number | null };
+    penalty: { home: number | null; away: number | null };
+  };
+};

@@ -2,7 +2,7 @@
 
 > Working title in-app: **The Great Football Quiz** (may change before store release).  
 > Repo / folder: `football-quiz`.  
-> Status: **Approved.** M0 complete. M1 split into M1.1–M1.4.
+> Status: **Approved.** Track progress with checkboxes below (tick as PRs merge).
 
 **Goal:** Ship an offline-first football quiz app (Android + iOS), starting with Guess the Lineup (Premier League), then expand games, competitions, languages, and online leaderboards in later releases.
 
@@ -147,70 +147,70 @@ Implementation sketch: normalize (NFKD, strip diacritics) → exact alias/canoni
 Each milestone should end with something you can run on **simulator** and, when relevant, an **APK on your phone**.
 
 ### M0 — Repo & app shell
-- Expo TypeScript app named/branded **The Great Football Quiz**.
-- Basic navigation stub (Home).
-- EAS (or local) **Android installable build** path documented.
-- **Test:** app opens on Android emulator + one APK install on phone.
+- [x] Expo TypeScript app named/branded **The Great Football Quiz**.
+- [x] Basic navigation stub (Home).
+- [x] EAS (or local) **Android installable build** path documented.
+- [x] **Test:** app opens on Android emulator + one APK install on phone.
 
 ### M1 — Content pipeline (PL, ~2 seasons)
 
 Broken into reviewable tickets (each = branch + PR):
 
 #### M1.1 — Schema + empty DB
-- SQLite schema for competitions, seasons, clubs, players, aliases, matches, lineups.
-- Curated-safe upsert helpers (re-import must not overwrite hand fixes).
-- Script to create empty `assets/content.sqlite`.
-- **Test:** empty DB opens; upsert smoke test preserves curated fields.
+- [x] SQLite schema for competitions, seasons, clubs, players, aliases, matches, lineups.
+- [x] Curated-safe upsert helpers (re-import must not overwrite hand fixes).
+- [x] Script to create empty `assets/content.sqlite`.
+- [x] **Test:** empty DB opens; upsert smoke test preserves curated fields.
 
 #### M1.2 — API client
-- API-Football TypeScript client, env key, rate-limit/backoff, `.env.example`.
-- **Test:** dry-fetch PL fixtures for one season (logged, not necessarily written).
+- [x] API-Football TypeScript client, env key, rate-limit/backoff, `.env.example`.
+- [x] **Test:** dry-fetch PL fixtures for one season (logged, not necessarily written).
 
 #### M1.3 — Import pipeline
-- Import clubs/players/matches/lineups/formations for ~2 finished PL seasons.
-- Idempotent upserts by stable API IDs; curated fields preserved.
-- **Test:** re-run import without duplicates or clobbering curated edits.
+- [ ] Import clubs/players/matches/lineups/formations for ~2 finished PL seasons.
+- [ ] Idempotent upserts by stable API IDs; curated fields preserved.
+- [ ] **Test:** re-run import without duplicates or clobbering curated edits.
 
 #### M1.4 — Validate + ship
-- Validation CLI (counts, missing 11+11, missing formations).
-- Generate/ship filled `assets/content.sqlite`.
-- **Test:** report looks sane; spot-check 2–3 known matches.
+- [ ] Validation CLI (counts, missing 11+11, missing formations).
+- [ ] Generate/ship filled `assets/content.sqlite`.
+- [ ] **Test:** report looks sane; spot-check 2–3 known matches.
 
 ### M2 — Match picker
-- List/search matches (team name, season).
-- Random match.
-- **Test:** find a club’s games; Random returns imported fixtures only.
+- [ ] List/search matches (team name, season).
+- [ ] Random match.
+- [ ] **Test:** find a club’s games; Random returns imported fixtures only.
 
 ### M3 — Pitch UI + lineup reveal (no guessing yet)
-- Render both formations / 22 slots from data (use API grid when present; sensible fallback from formation string).
-- Debug/dev control to reveal all names (for layout QA).
-- **Test:** several matches look correct on phone-sized screens.
+- [ ] Render both formations / 22 slots from data (use API grid when present; sensible fallback from formation string).
+- [ ] Debug/dev control to reveal all names (for layout QA).
+- [ ] **Test:** several matches look correct on phone-sized screens.
 
 ### M4 — Guessing + name matcher
-- Single input; correct guesses fill slots; progress X/22.
-- Unit tests for matching cases (surname, accents, typo, mononym, ambiguous surname).
-- **Test:** play one match on emulator; intentional typos/accents behave as designed.
+- [ ] Single input; correct guesses fill slots; progress X/22.
+- [ ] Unit tests for matching cases (surname, accents, typo, mononym, ambiguous surname).
+- [ ] **Test:** play one match on emulator; intentional typos/accents behave as designed.
 
 ### M5 — Modes, timer, scoring, hints, give up
-- Timed vs Unlimited.
-- Hint on slot tap (first letter) + point cost.
-- Give up → results screen (full lineups, misses, score).
-- **Test:** full round both modes on phone APK.
+- [ ] Timed vs Unlimited.
+- [ ] Hint on slot tap (first letter) + point cost.
+- [ ] Give up → results screen (full lineups, misses, score).
+- [ ] **Test:** full round both modes on phone APK.
 
 ### M6 — Personal bests
-- Persist runs; overall Timed / Unlimited top 10.
-- End screen place line only when in top 10.
-- **Test:** force a few scores; order and place line correct; survives app restart.
+- [ ] Persist runs; overall Timed / Unlimited top 10.
+- [ ] End screen place line only when in top 10.
+- [ ] **Test:** force a few scores; order and place line correct; survives app restart.
 
 ### M7 — Polish for store-ready Lineup MVP
-- Empty/error states, keyboard UX, basic accessibility, app icon/splash, English copy pass.
-- Content version shown in settings (for support).
-- Release checklist: Play + App Store assets, privacy text (offline, no accounts).
-- **Test:** release-candidate APK/IPA; full playtest on physical Android; iOS Simulator + device if available.
+- [ ] Empty/error states, keyboard UX, basic accessibility, app icon/splash, English copy pass.
+- [ ] Content version shown in settings (for support).
+- [ ] Release checklist: Play + App Store assets, privacy text (offline, no accounts).
+- [ ] **Test:** release-candidate APK/IPA; full playtest on physical Android; iOS Simulator + device if available.
 
 ### M8 — Public release
-- Submit Google Play + App Store.
-- Tag content + app version together.
+- [ ] Submit Google Play + App Store.
+- [ ] Tag content + app version together.
 
 **MVP done when:** public Lineup quiz, PL (~2 seasons), offline, personal bests, both stores.
 
@@ -241,6 +241,14 @@ Track expansions as separate releases. Order below is suggested, not rigid.
 - [ ] Continent filter → show **that continent’s map only**.
 - [ ] Rounds (~10); score = accuracy + speed.
 - [ ] Evaluate map library early on a spike (Expo-friendly).
+
+### Game 4 — Guess the player by career path
+Working title only — rename before shipping.
+- [ ] Show a player’s club career path (ordered clubs / spells; exact UI TBD).
+- [ ] Type the player’s name with the same forgiving matcher.
+- [ ] Rounds (~10); score = accuracy + speed.
+- [ ] Data: derive from owned transfers/career history (import + curated); filters TBD (league/era).
+- [ ] Spec + name the mode properly before implementation.
 
 ### Platform & product
 - [ ] **i18n:** Hebrew + RTL first; then Spanish, French, Portuguese, Russian, Arabic, …
@@ -296,16 +304,6 @@ Profiles in `eas.json`:
 
 ---
 
-## 10. Approval gate
-
-**No application code until this plan is approved** (with any edits you want).
-
-Reply with:
-- **Approved** — start M0, or
-- **Changes** — list edits to lock before coding.
-
----
-
 ## Quick reference — release train
 
 | Release | Ships |
@@ -314,5 +312,6 @@ Reply with:
 | **Content++** | More seasons/leagues via Pro dump; competition filters |
 | **Crest** | Guess the Crest + continent filters |
 | **Geography** | Map quiz + continent maps |
+| **Career path** | Guess the player by club career (name TBD) |
 | **Global** | i18n (HE first) |
 | **Online** | Accounts + online leaderboards (local bests remain) |
