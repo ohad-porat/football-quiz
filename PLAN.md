@@ -167,9 +167,9 @@ Broken into reviewable tickets (each = branch + PR):
 - [x] **Test:** dry-fetch PL fixtures for one season (logged, not necessarily written).
 
 #### M1.3 — Import pipeline
-- [ ] Import clubs/players/matches/lineups/formations for **15** finished **2024/25** Big Six vs Big Six games (all 6 clubs represented). Free tier cannot access 2025/26.
-- [ ] Idempotent upserts by stable API IDs; curated fields preserved.
-- [ ] **Test:** re-run import without duplicates or clobbering curated edits.
+- [x] Import clubs/players/matches/lineups/formations for **15** finished **2024/25** Big Six vs Big Six games (all 6 clubs represented). Free tier cannot access 2025/26.
+- [x] Idempotent upserts by stable API IDs; curated fields preserved.
+- [x] **Test:** re-run import without duplicates or clobbering curated edits.
 
 #### M1.4 — Validate + ship
 - [ ] Validation CLI (counts, missing 11+11, missing formations).
