@@ -14,6 +14,8 @@
     "content:dry-fetch": "tsx scripts/content/dry-fetch-fixtures.ts",
     "content:import": "tsx scripts/content/import-slice.ts",
     "content:import-smoke": "tsx scripts/content/import-smoke.ts",
+    "content:validate": "tsx scripts/content/validate-slice.ts",
+    "content:validate-smoke": "tsx scripts/content/validate-smoke.ts",
     "build:android:apk": "npx eas-cli build --platform android --profile preview",
     "build:android:dev": "npx eas-cli build --platform android --profile development"
   },
