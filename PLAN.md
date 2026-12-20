@@ -172,9 +172,9 @@ Broken into reviewable tickets (each = branch + PR):
 - [x] **Test:** re-run import without duplicates or clobbering curated edits.
 
 #### M1.4 — Validate + ship
-- [ ] Validation CLI (counts, missing 11+11, missing formations).
-- [ ] Generate/ship filled `assets/content.sqlite`.
-- [ ] **Test:** report looks sane; spot-check 2–3 known matches.
+- [x] Validation CLI (counts, missing 11+11, missing formations).
+- [x] Generate/ship filled `assets/content.sqlite`.
+- [x] **Test:** report looks sane; spot-check 2–3 known matches.
 
 ### M2 — Match picker
 - [ ] List/search matches (team name, season).
