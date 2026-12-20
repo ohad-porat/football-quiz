@@ -1,0 +1,61 @@
+---
+description: Git branch, PR, wrap-up, and merge conventions for this repo
+alwaysApply: true
+---
+
+# Git workflow
+
+Read `PLAN.md` before starting a new feature so work matches the current plan.
+
+## Branches
+
+Never commit work to `main`. Create a branch first.
+
+Branch names must use a type prefix:
+
+- `feat/` — new behavior or milestone work
+- `fix/` — bug fixes
+- `chore/` — tooling, deps, CI, repo hygiene
+- `docs/` — documentation only
+- `refactor/` — code change that does not change behavior
+
+Use kebab-case after the prefix. Optional milestone slug is fine.
+
+```text
+# ✅ GOOD
+feat/m2-match-picker
+fix/alias-curated-promotion
+chore/cursor-rules
+docs/plan-checkboxes
+
+# ❌ BAD
+m1.1-schema
+api-client
+MyFeature
+```
+
+## Pull requests
+
+- One ticket / milestone slice per PR
+- Open a PR into `main`; do not push feature work straight to `main`
+- After merge, tick the matching checkboxes in `PLAN.md`
+
+## Wrap-up
+
+When the work is ready for review:
+
+1. Run a Bugbot review; report findings in chat only — do not post comments on GitHub
+2. Stop. The user reviews the findings and decides what to fix
+3. After fixes (or a decision to ship as-is): commit, push, open the PR
+4. Wait until CI is green
+
+Do **not** merge until the user confirms CI is green (or otherwise asks to merge).
+
+## After the user confirms merge
+
+1. Merge the PR on GitHub and delete the remote branch
+2. Checkout `main`, pull, then delete the local branch
+
+## Secrets
+
+Never commit `.env` or API keys. Use `.env.example` for required variable names.

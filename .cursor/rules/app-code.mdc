@@ -1,0 +1,24 @@
+---
+description: App code layout, Expo Router, and offline content access
+alwaysApply: true
+---
+
+# App code
+
+Read `PLAN.md` before starting a new feature.
+
+## Layout
+
+- Screens live in `src/app/` (Expo Router). Keep game logic, matchers, DB access, and shared UI outside routes
+- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`
+- Do not hand-create or edit `ios/` or `android/`; configure native behavior in `app.json` and config plugins
+
+## Data
+
+- The app is offline-first
+- Quiz content is read from the bundled SQLite DB, not from a live API
+- Personal bests / local progress stay on device (separate from future online leaderboards)
+
+## Naming
+
+In-app product name: **The Great Football Quiz** (repo name stays `football-quiz`).

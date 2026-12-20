@@ -1,0 +1,20 @@
+---
+description: Checks required before calling work done
+alwaysApply: true
+---
+
+# Quality
+
+Before declaring a task done:
+
+1. Run `npm run typecheck`
+2. If content schema, import, validation, or `assets/content.sqlite` changed, also run:
+   - `npm run content:smoke`
+   - `npm run content:import-smoke`
+   - `npm run content:validate`
+   - `npm run content:validate-smoke`
+3. If API client code changed, run `npm run content:api-smoke`
+
+Do not skip or weaken CI to make a PR green.
+
+Install Expo/native packages with `npx expo install <package>`, not plain `npm install`.
