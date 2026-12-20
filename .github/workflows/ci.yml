@@ -25,3 +25,7 @@ jobs:
         run: npm run content:api-smoke
       - name: Import smoke
         run: npm run content:import-smoke
+      - name: Content DB validate
+        run: npm run content:validate
+      - name: Validate smoke
+        run: npm run content:validate-smoke
