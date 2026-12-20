@@ -181,9 +181,9 @@ Broken into reviewable tickets (each = branch + PR):
 Broken into reviewable tickets (each = branch + PR):
 
 #### M2.1 — Content read path
-- [ ] Install `expo-sqlite` and open bundled `assets/content.sqlite` in the app.
-- [ ] Typed reads for matches and seasons through a `src/content/` module.
-- [ ] **Test:** simulator shows 15 matches loaded; query smoke covers list, team search, and season filter.
+- [x] Install `expo-sqlite` and open bundled `assets/content.sqlite` in the app.
+- [x] Typed reads for matches and seasons through a `src/content/` module.
+- [x] **Test:** simulator shows 15 matches loaded; query smoke covers list, team search, and season filter.
 
 #### M2.2 — Match picker
 - [ ] List/search matches (team name, season).
