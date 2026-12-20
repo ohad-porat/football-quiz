@@ -177,8 +177,19 @@ Broken into reviewable tickets (each = branch + PR):
 - [x] **Test:** report looks sane; spot-check 2–3 known matches.
 
 ### M2 — Match picker
+
+Broken into reviewable tickets (each = branch + PR):
+
+#### M2.1 — Content read path
+- [ ] Install `expo-sqlite` and open bundled `assets/content.sqlite` in the app.
+- [ ] Typed reads for matches and seasons through a `src/content/` module.
+- [ ] **Test:** simulator shows 15 matches loaded; query smoke covers list, team search, and season filter.
+
+#### M2.2 — Match picker
 - [ ] List/search matches (team name, season).
-- [ ] Random match.
+- [ ] Random match from the current filter, falling back to all imported matches if the filter is empty.
+- [ ] Live caption under Random naming the current pool.
+- [ ] Match stub after a pick (teams, date, season, score).
 - [ ] **Test:** find a club’s games; Random returns imported fixtures only.
 
 ### M3 — Pitch UI + lineup reveal (no guessing yet)
