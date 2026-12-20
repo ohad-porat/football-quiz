@@ -19,7 +19,7 @@
 | Online | Offline only at first; **online leaderboards later**; no multiplayer / vs |
 | Language (v1) | English UI + English-oriented names; **i18n later** (Hebrew + RTL, then more) |
 | First game | **Guess the Lineup** only |
-| First data | **Premier League only**, ~**2 finished seasons** via **API-Football free tier** |
+| First data | **Premier League only**. Dev slice first: **15** Big Six games from **2024/25** (free tier). Full ~**2 finished seasons** later, including a Pro dump when we expand. |
 | Paid API | **Do not pay for MVP.** Later: ~1 month Pro for big multi-league historical dump, then cancel; free for occasional catch-up |
 | Match discovery | Browse/search + **Random** over imported set; **Classics / featured** later |
 | Modes | **Timed** and **Unlimited** |
@@ -152,7 +152,7 @@ Each milestone should end with something you can run on **simulator** and, when 
 - [x] EAS (or local) **Android installable build** path documented.
 - [x] **Test:** app opens on Android emulator + one APK install on phone.
 
-### M1 — Content pipeline (PL, ~2 seasons)
+### M1 — Content pipeline (PL; start with a 15-match 2024/25 Big Six slice)
 
 Broken into reviewable tickets (each = branch + PR):
 
@@ -167,9 +167,9 @@ Broken into reviewable tickets (each = branch + PR):
 - [x] **Test:** dry-fetch PL fixtures for one season (logged, not necessarily written).
 
 #### M1.3 — Import pipeline
-- [ ] Import clubs/players/matches/lineups/formations for ~2 finished PL seasons.
-- [ ] Idempotent upserts by stable API IDs; curated fields preserved.
-- [ ] **Test:** re-run import without duplicates or clobbering curated edits.
+- [x] Import clubs/players/matches/lineups/formations for **15** finished **2024/25** Big Six vs Big Six games (all 6 clubs represented). Free tier cannot access 2025/26.
+- [x] Idempotent upserts by stable API IDs; curated fields preserved.
+- [x] **Test:** re-run import without duplicates or clobbering curated edits.
 
 #### M1.4 — Validate + ship
 - [ ] Validation CLI (counts, missing 11+11, missing formations).
@@ -264,7 +264,7 @@ Working title only — rename before shipping.
 - [ ] Content schema migrations + versioning.
 - [ ] Import dry-run / diff reports before applying.
 - [ ] Matcher regression fixtures from real mis-guesses.
-- [x] CI: unit tests + typecheck.
+- [x] CI: unit tests + typecheck. Import smoke added in M1.3.
 - [ ] Optional Maestro/Detox smoke later.
 
 ---

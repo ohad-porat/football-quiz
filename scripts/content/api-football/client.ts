@@ -2,6 +2,9 @@ import {
   API_FOOTBALL_BASE_URL,
   type ApiFootballEnvelope,
   type ApiFootballFixture,
+  type ApiFootballLineup,
+  type ApiFootballPlayerProfile,
+  type ApiFootballPlayersEntry,
   type FixturesQuery,
   type RateLimitInfo,
 } from './types';
@@ -21,6 +24,9 @@ export type SleepFn = (ms: number) => Promise<void>;
 
 /** API-Football per-minute windows last one minute. */
 export const MINUTE_WINDOW_MS = 60_000;
+
+/** Free API-Football plans reject `/players` pages above 3. */
+export const FREE_PLAN_MAX_PLAYERS_PAGE = 3;
 
 export type ApiFootballClientOptions = {
   apiKey: string;
@@ -73,6 +79,14 @@ export function parseRateLimitHeaders(
     dayLimit: num('x-ratelimit-requests-limit'),
     dayRemaining: num('x-ratelimit-requests-remaining'),
   };
+}
+
+export function isRateLimitError(errors: unknown): boolean {
+  if (!errors || typeof errors !== 'object' || Array.isArray(errors)) {
+    return false;
+  }
+  const rateLimit = (errors as { rateLimit?: unknown }).rateLimit;
+  return typeof rateLimit === 'string' && rateLimit.length > 0;
 }
 
 export function hasApiErrors(errors: unknown): boolean {
@@ -205,6 +219,48 @@ export class ApiFootballClient {
     return envelope.response;
   }
 
+  async getFixtureLineups(fixtureId: number): Promise<ApiFootballLineup[]> {
+    const envelope = await this.request<ApiFootballLineup[]>('/fixtures/lineups', {
+      fixture: fixtureId,
+    });
+    return envelope.response;
+  }
+
+  async getTeamSeasonPlayers(
+    teamId: number,
+    season: number,
+    leagueId: number,
+  ): Promise<ApiFootballPlayerProfile[]> {
+    const players: ApiFootballPlayerProfile[] = [];
+    let page = 1;
+    let total = 1;
+    do {
+      const envelope = await this.request<ApiFootballPlayersEntry[]>('/players', {
+        team: teamId,
+        season,
+        league: leagueId,
+        page,
+      });
+      for (const entry of envelope.response) {
+        players.push(entry.player);
+      }
+      total = Math.min(
+        envelope.paging?.total ?? 1,
+        FREE_PLAN_MAX_PLAYERS_PAGE,
+      );
+      page += 1;
+    } while (page <= total);
+    return players;
+  }
+
+  async getPlayerProfile(playerId: number): Promise<ApiFootballPlayerProfile | null> {
+    const envelope = await this.request<Array<{ player: ApiFootballPlayerProfile }>>(
+      '/players/profiles',
+      { player: playerId },
+    );
+    return envelope.response[0]?.player ?? null;
+  }
+
   async request<T>(
     path: string,
     params: Record<string, string | number | boolean | undefined> = {},
@@ -278,6 +334,30 @@ export class ApiFootballClient {
           envelope?.errors ?? body,
           rateLimit,
         );
+      }
+
+      if (envelope && isRateLimitError(envelope.errors)) {
+        if (rateLimit.dayRemaining === 0) {
+          throw new ApiFootballError(
+            'API-Football daily request quota exhausted',
+            response.status,
+            envelope.errors,
+            rateLimit,
+          );
+        }
+        if (attempt >= this.maxRetries) {
+          throw new ApiFootballError(
+            `API-Football rate limit after ${attempt + 1} attempts`,
+            429,
+            envelope.errors,
+            rateLimit,
+          );
+        }
+        const delay = rateLimitRetryDelayMs(429, attempt, response.headers);
+        attempt += 1;
+        await this.sleep(delay);
+        this.skipNextThrottle = true;
+        continue;
       }
 
       if (envelope && hasApiErrors(envelope.errors)) {

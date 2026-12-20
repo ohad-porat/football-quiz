@@ -48,6 +48,36 @@ export type ApiFootballTeamRef = {
   winner: boolean | null;
 };
 
+export type ApiFootballPlayerProfile = {
+  id: number;
+  name: string;
+  firstname: string | null;
+  lastname: string | null;
+};
+
+export type ApiFootballPlayersEntry = {
+  player: ApiFootballPlayerProfile;
+};
+
+export type ApiFootballLineupPlayer = {
+  id: number;
+  name: string;
+  number: number | null;
+  pos: string | null;
+  grid: string | null;
+};
+
+export type ApiFootballLineup = {
+  team: {
+    id: number;
+    name: string;
+    logo: string | null;
+  };
+  formation: string | null;
+  startXI: Array<{ player: ApiFootballLineupPlayer }>;
+  substitutes: Array<{ player: ApiFootballLineupPlayer }>;
+};
+
 export type ApiFootballFixture = {
   fixture: {
     id: number;
