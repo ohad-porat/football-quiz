@@ -9,10 +9,15 @@ import {
   useFonts as useDmSansFonts,
 } from '@expo-google-fonts/dm-sans';
 import { Stack } from 'expo-router';
+import { SQLiteProvider } from 'expo-sqlite';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
 
+import {
+  CONTENT_DATABASE_NAME,
+  contentDatabaseAssetId,
+} from '@/content/database';
 import { colors } from '@/theme/colors';
 
 export default function RootLayout() {
@@ -22,6 +27,7 @@ export default function RootLayout() {
     DMSans_500Medium,
     DMSans_700Bold,
   });
+  const [dbError, setDbError] = useState<string | null>(null);
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.pitchDeep);
@@ -42,12 +48,38 @@ export default function RootLayout() {
     );
   }
 
+  if (dbError) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.pitchDeep,
+          paddingHorizontal: 28,
+        }}
+      >
+        <Text style={{ color: colors.cream, fontFamily: 'DMSans_400Regular' }}>
+          Could not open quiz content.
+        </Text>
+      </View>
+    );
+  }
+
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.pitchDeep },
+    <SQLiteProvider
+      databaseName={CONTENT_DATABASE_NAME}
+      assetSource={{ assetId: contentDatabaseAssetId, forceOverwrite: true }}
+      onError={(error) => {
+        setDbError(error.message);
       }}
-    />
+    >
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.pitchDeep },
+        }}
+      />
+    </SQLiteProvider>
   );
 }

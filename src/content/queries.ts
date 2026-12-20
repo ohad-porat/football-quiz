@@ -31,10 +31,10 @@ WHERE m.id = ?
 
 export function listMatchesQuery(filters: MatchListFilters = {}): {
   sql: string;
-  params: Array<string | number>;
+  params: (string | number)[];
 } {
   const clauses: string[] = [];
-  const params: Array<string | number> = [];
+  const params: (string | number)[] = [];
   const teamQuery = filters.teamQuery?.trim() ?? '';
 
   if (filters.seasonYear !== undefined) {

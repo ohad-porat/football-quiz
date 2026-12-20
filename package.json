@@ -18,7 +18,8 @@
     "content:validate-smoke": "tsx scripts/content/validate-smoke.ts",
     "content:query-smoke": "tsx scripts/content/query-smoke.ts",
     "build:android:apk": "npx eas-cli build --platform android --profile preview",
-    "build:android:dev": "npx eas-cli build --platform android --profile development"
+    "build:android:dev": "npx eas-cli build --platform android --profile development",
+    "lint": "expo lint"
   },
   "dependencies": {
     "@expo-google-fonts/bebas-neue": "^0.4.1",
@@ -41,6 +42,8 @@
     "@types/better-sqlite3": "^9.6.0",
     "@types/react": "~19.3.0",
     "better-sqlite3": "^13.2.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3"
   },

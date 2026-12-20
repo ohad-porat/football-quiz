@@ -1,10 +1,43 @@
 import { StatusBar } from 'expo-status-bar';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { countMatches } from '@/content/repository';
 import { colors } from '@/theme/colors';
 
 export default function HomeScreen() {
+  const db = useSQLiteContext();
+  const [matchCount, setMatchCount] = useState<number | null>(null);
+  const [countError, setCountError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void countMatches(db)
+      .then((count) => {
+        if (!cancelled) {
+          setMatchCount(count);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCountError(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [db]);
+
+  const readout = countError
+    ? 'Could not read quiz content.'
+    : matchCount === null
+      ? 'Loading matches…'
+      : `${matchCount} matches loaded`;
+
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style="light" />
@@ -19,12 +52,14 @@ export default function HomeScreen() {
           accessibilityRole="button"
           style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
           onPress={() => {
-            // Guess the Lineup arrives in later milestones
+            // Guess the Lineup picker arrives in M2.2
           }}
         >
           <Text style={styles.ctaLabel}>Guess the Lineup</Text>
           <Text style={styles.ctaHint}>Coming in the next milestones</Text>
         </Pressable>
+
+        <Text style={styles.readout}>{readout}</Text>
       </View>
     </SafeAreaView>
   );
@@ -79,6 +114,11 @@ const styles = StyleSheet.create({
   ctaHint: {
     fontFamily: 'DMSans_400Regular',
     fontSize: 13,
+    color: colors.muted,
+  },
+  readout: {
+    fontFamily: 'DMSans_400Regular',
+    fontSize: 14,
     color: colors.muted,
   },
 });
