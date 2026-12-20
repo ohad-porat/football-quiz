@@ -19,6 +19,8 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Content query smoke
+        run: npm run content:query-smoke
       - name: Content DB smoke
         run: npm run content:smoke
       - name: API client smoke

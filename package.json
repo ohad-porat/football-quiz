@@ -16,6 +16,7 @@
     "content:import-smoke": "tsx scripts/content/import-smoke.ts",
     "content:validate": "tsx scripts/content/validate-slice.ts",
     "content:validate-smoke": "tsx scripts/content/validate-smoke.ts",
+    "content:query-smoke": "tsx scripts/content/query-smoke.ts",
     "build:android:apk": "npx eas-cli build --platform android --profile preview",
     "build:android:dev": "npx eas-cli build --platform android --profile development"
   },
