@@ -16,6 +16,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import {
   CONTENT_DATABASE_NAME,
+  clearCopiedContentDatabase,
   contentDatabaseAssetId,
 } from '@/content/database';
 import { colors } from '@/theme/colors';
@@ -28,12 +29,33 @@ export default function RootLayout() {
     DMSans_700Bold,
   });
   const [dbError, setDbError] = useState<string | null>(null);
+  const [contentReady, setContentReady] = useState(false);
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.pitchDeep);
   }, []);
 
-  if (!bebasLoaded || !dmSansLoaded) {
+  useEffect(() => {
+    let cancelled = false;
+
+    void clearCopiedContentDatabase()
+      .then(() => {
+        if (!cancelled) {
+          setContentReady(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setDbError('Could not open quiz content.');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!bebasLoaded || !dmSansLoaded || (!contentReady && !dbError)) {
     return (
       <View
         style={{

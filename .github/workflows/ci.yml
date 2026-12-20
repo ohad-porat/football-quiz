@@ -21,6 +21,8 @@ jobs:
         run: npm run typecheck
       - name: Content query smoke
         run: npm run content:query-smoke
+      - name: WAL replace smoke
+        run: npm run content:wal-replace-smoke
       - name: Content DB smoke
         run: npm run content:smoke
       - name: API client smoke
