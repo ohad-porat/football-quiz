@@ -1,0 +1,55 @@
+/**
+ * App content-query smoke against the shipped slice.
+ * Usage: npm run content:query-smoke
+ */
+import { CONTENT_DB_PATH } from './paths';
+import { openContentDb } from './db';
+import {
+  countMatches,
+  getMatch,
+  listMatches,
+  listSeasons,
+} from './node-repository';
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+
+const db = openContentDb(CONTENT_DB_PATH);
+
+try {
+  assert(countMatches(db) === 15, 'countMatches is 15');
+
+  const all = listMatches(db);
+  assert(all.length === 15, 'listMatches with no filters returns 15');
+
+  const arsenal = listMatches(db, { teamQuery: 'Arsenal' });
+  assert(arsenal.length === 4, 'Arsenal plays 4 imported matches');
+  assert(
+    arsenal.every(
+      (match) =>
+        match.homeClubName === 'Arsenal' || match.awayClubName === 'Arsenal',
+    ),
+    'Arsenal query returns only Arsenal matches',
+  );
+
+  const season = listMatches(db, { seasonYear: 2024 });
+  assert(season.length === 15, 'season 2024 returns the current slice');
+
+  const seasons = listSeasons(db);
+  assert(seasons.length === 1, 'one imported season');
+  assert(seasons[0]?.year === 2024, 'imported season year is 2024');
+
+  const first = getMatch(db, 1);
+  assert(first !== null, 'match 1 exists');
+  assert(first?.homeClubName === 'Chelsea', 'match 1 home is Chelsea');
+  assert(first?.awayClubName === 'Manchester City', 'match 1 away is Manchester City');
+
+  assert(getMatch(db, 9999) === null, 'missing match returns null');
+
+  console.log('content query smoke passed');
+} finally {
+  db.close();
+}

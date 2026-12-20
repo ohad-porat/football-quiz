@@ -8,7 +8,11 @@
     "userInterfaceStyle": "light",
     "scheme": "footballquiz",
     "newArchEnabled": true,
-    "plugins": ["expo-router", "expo-font"],
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-sqlite"
+    ],
     "experiments": {
       "typedRoutes": true
     },
