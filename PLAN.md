@@ -193,9 +193,19 @@ Broken into reviewable tickets (each = branch + PR):
 - [x] **Test:** find a club’s games; Random returns imported fixtures only.
 
 ### M3 — Pitch UI + lineup reveal (no guessing yet)
-- [ ] Render both formations / 22 slots from data (use API grid when present; sensible fallback from formation string).
-- [ ] Debug/dev control to reveal all names (for layout QA).
-- [ ] **Test:** several matches look correct on phone-sized screens.
+
+Broken into reviewable tickets (each = branch + PR):
+
+#### M3.1 — Lineup read + slot placement
+- [ ] Typed reads for both lineups of a match through `src/content/`.
+- [ ] Place 22 slots from the API grid when present; fall back to the formation string when a side’s grid is missing.
+- [ ] Keep the match header and add a temporary 22-slot readout.
+- [ ] **Test:** lineup smoke covers 11+11 reads, grid parse, home/away mapping, and formation fallback; simulator shows the readout.
+
+#### M3.2 — Pitch + debug reveal
+- [ ] Render both formations / 22 blank slots on one vertical pitch (home at the bottom, away at the top).
+- [ ] Reveal names control for layout QA, visible on the M3 match screen.
+- [ ] **Test:** several matches look correct on phone-sized screens; reveal shows all 22 names.
 
 ### M4 — Guessing + name matcher
 - [ ] Single input; correct guesses fill slots; progress X/22.
