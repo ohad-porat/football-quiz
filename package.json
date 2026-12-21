@@ -18,6 +18,7 @@
     "content:validate-smoke": "tsx scripts/content/validate-smoke.ts",
     "content:query-smoke": "tsx scripts/content/query-smoke.ts",
     "content:wal-replace-smoke": "tsx scripts/content/wal-replace-smoke.ts",
+    "content:random-smoke": "tsx scripts/content/random-smoke.ts",
     "build:android:apk": "npx eas-cli build --platform android --profile preview",
     "build:android:dev": "npx eas-cli build --platform android --profile development",
     "lint": "expo lint"

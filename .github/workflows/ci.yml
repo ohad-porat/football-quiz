@@ -21,6 +21,8 @@ jobs:
         run: npm run typecheck
       - name: Content query smoke
         run: npm run content:query-smoke
+      - name: Random picker smoke
+        run: npm run content:random-smoke
       - name: WAL replace smoke
         run: npm run content:wal-replace-smoke
       - name: Content DB smoke
