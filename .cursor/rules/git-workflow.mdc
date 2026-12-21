@@ -38,7 +38,7 @@ MyFeature
 
 - One ticket / milestone slice per PR
 - Open a PR into `main`; do not push feature work straight to `main`
-- After merge, tick the matching checkboxes in `PLAN.md`
+- Tick the matching `PLAN.md` checkboxes in that ticket's PR, before merge
 
 ## Wrap-up
 
@@ -46,7 +46,7 @@ When the work is ready for review:
 
 1. Run a Bugbot review; report findings in chat only — do not post comments on GitHub
 2. Stop. The user reviews the findings and decides what to fix
-3. After fixes (or a decision to ship as-is): commit, push, open the PR
+3. After fixes (or a decision to ship as-is): tick the ticket checkboxes in `PLAN.md`, then commit, push, open the PR
 4. Wait until CI is green
 
 Do **not** merge until the user confirms CI is green (or otherwise asks to merge).

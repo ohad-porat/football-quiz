@@ -2,7 +2,7 @@
 
 > Working title in-app: **The Great Football Quiz** (may change before store release).  
 > Repo / folder: `football-quiz`.  
-> Status: **Approved.** Track progress with checkboxes below (tick as PRs merge).
+> Status: **Approved.** Track progress with checkboxes below (tick in the ticket PR).
 
 **Goal:** Ship an offline-first football quiz app (Android + iOS), starting with Guess the Lineup (Premier League), then expand games, competitions, languages, and online leaderboards in later releases.
 
@@ -186,11 +186,11 @@ Broken into reviewable tickets (each = branch + PR):
 - [x] **Test:** simulator shows 15 matches loaded; query smoke covers list, team search, and season filter.
 
 #### M2.2 — Match picker
-- [ ] List/search matches (team name, season).
-- [ ] Random match from the current filter, falling back to all imported matches if the filter is empty.
-- [ ] Live caption under Random naming the current pool.
-- [ ] Match stub after a pick (teams, date, season, score).
-- [ ] **Test:** find a club’s games; Random returns imported fixtures only.
+- [x] List/search matches (team name, season).
+- [x] Random match from the current filter, falling back to all imported matches if the filter is empty.
+- [x] Live caption under Random naming the current pool.
+- [x] Match stub after a pick (teams, date, season, score).
+- [x] **Test:** find a club’s games; Random returns imported fixtures only.
 
 ### M3 — Pitch UI + lineup reveal (no guessing yet)
 - [ ] Render both formations / 22 slots from data (use API grid when present; sensible fallback from formation string).
