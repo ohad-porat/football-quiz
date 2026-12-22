@@ -221,6 +221,6 @@ Agent runs lint, typecheck, and Node smokes, then starts or reloads the simulato
 
 Run `npx expo lint`, `npx tsc --noEmit`, and `npm run typecheck` before each PR is done. Content schema is unchanged, so content import/validate smokes stay as they are unless those files change.
 
-## PLAN.md follow-through
+## CHECKLIST.md follow-through
 
-After this spec and the implementation plan are written, record the M3.1 / M3.2 split in `PLAN.md`, the same way M1 and M2 were split. Tick the matching checkboxes in each ticket PR, before merge.
+After this spec and the implementation plan are written, keep the M3.1 / M3.2 split in `CHECKLIST.md`. Tick the matching checkboxes in each ticket PR, before merge.
