@@ -556,6 +556,14 @@ Append to the smoke, before `console.log`:
   const awayKeeper = placed.away.find((slot) => slot.row === 1);
   assert(homeKeeper !== undefined && homeKeeper.y > 0.5, 'home keeper in bottom half');
   assert(awayKeeper !== undefined && awayKeeper.y < 0.5, 'away keeper in top half');
+  assert(
+    homeKeeper !== undefined && Math.abs(homeKeeper.x - 0.5) < 0.001,
+    'home keeper is centered',
+  );
+  assert(
+    awayKeeper !== undefined && Math.abs(awayKeeper.x - 0.5) < 0.001,
+    'away keeper is centered',
+  );
 
   const homeLeft = placed.home.find((slot) => slot.displayName === 'Marc Cucurella');
   const homeRight = placed.home.find((slot) => slot.displayName === 'Malo Gusto');
@@ -689,15 +697,27 @@ function gridPoints(players: LineupPlayer[]): TeamPoint[] | null {
     return null;
   }
 
-  const points = parsed as Array<{ player: LineupPlayer; row: number; col: number }>;
-  const cols = points.map((point) => point.col);
-  const minCol = Math.min(...cols);
-  const maxCol = Math.max(...cols);
+  const points = parsed.filter(
+    (point): point is { player: LineupPlayer; row: number; col: number } =>
+      point !== null,
+  );
 
-  return points.map((point) => ({
-    ...point,
-    colNorm: maxCol === minCol ? 0.5 : (point.col - minCol) / (maxCol - minCol),
-  }));
+  const colsByRow = new Map<number, number[]>();
+  for (const point of points) {
+    const cols = colsByRow.get(point.row) ?? [];
+    cols.push(point.col);
+    colsByRow.set(point.row, cols);
+  }
+
+  return points.map((point) => {
+    const cols = colsByRow.get(point.row) ?? [point.col];
+    const minCol = Math.min(...cols);
+    const maxCol = Math.max(...cols);
+    return {
+      ...point,
+      colNorm: maxCol === minCol ? 0.5 : (point.col - minCol) / (maxCol - minCol),
+    };
+  });
 }
 
 function formationPoints(team: TeamLineup): TeamPoint[] {

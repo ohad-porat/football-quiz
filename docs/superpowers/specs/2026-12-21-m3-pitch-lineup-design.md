@@ -121,7 +121,7 @@ API meaning:
 
 Use the grid path for a side only when every starter on that side has a usable grid.
 
-Normalize using that side’s own min/max row and col, so a `4-3-3` (rows 1–4) and a `4-2-3-1` (rows 1–5) both fill their half. If a side has only one distinct column, place those players on the horizontal center of the pitch.
+Normalize rows using that side’s own min/max row, so a `4-3-3` (rows 1–4) and a `4-2-3-1` (rows 1–5) both fill their half. API-Football numbers columns within each row, so the side’s widest row sets the pitch width and every narrower row is centered inside that width. A one-player row sits in the horizontal center. A two-player row sits in the middle band, not on the touchlines. The same centering applies to formation fallback.
 
 Shared-pitch mapping:
 
@@ -138,7 +138,7 @@ If any starter on a side lacks a usable grid, place that whole side from the for
 2. If parsing fails or the formation is missing, use `4-4-2`.
 3. Place the keeper on row `1`, centered.
 4. Place each outfield line on the next row. Within a line, take players in `sortOrder` after the keeper. In this slice, API startXI order runs from the team’s right to the team’s left, so the first player in a line is the rightmost.
-5. Space a line of `k` players evenly across the pitch width. A single striker is centered.
+5. Center each line inside the side’s widest line. A one-player line is centered. A two-player line sits in the middle band, not on the touchlines.
 
 Then apply the same home/away mapping used by the grid path.
 
@@ -197,6 +197,7 @@ Agent runs lint, typecheck, and Node smokes, then starts or reloads the simulato
 - Known fixture: Chelsea vs Manchester City has formations `4-2-3-1` and `3-2-4-1`, keepers on grid `1:1`.
 - Grid parse accepts `2:4` and rejects empty, `2`, and `a:b`.
 - Home keeper places toward the bottom half; away keeper toward the top half.
+- Grid keepers and lone strikers are centered. A two-player pivot sits in the center. A three-player row sits inside a four-player row. A four-player or five-player row spans the pitch.
 - Away left/right is mirrored: a home left-back and an away left-back sit on opposite screen sides when both attack the center.
 - A side with one missing grid uses formation fallback for all 11 of that side.
 - Missing or invalid formation falls back to `4-4-2`.

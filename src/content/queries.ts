@@ -1,4 +1,14 @@
-import type { MatchListFilters, MatchRow, MatchSummary, Season } from './types';
+import type {
+  LineupPlayer,
+  LineupPlayerRow,
+  LineupSideRow,
+  MatchClubIdsRow,
+  MatchLineups,
+  MatchListFilters,
+  MatchRow,
+  MatchSummary,
+  Season,
+} from './types';
 
 export const COUNT_MATCHES_SQL = `SELECT COUNT(*) AS count FROM matches`;
 
@@ -70,4 +80,87 @@ export function mapMatch(row: MatchRow): MatchSummary {
 
 export function mapSeason(row: { year: number }): Season {
   return { year: row.year };
+}
+
+export const GET_MATCH_CLUB_IDS_SQL = `
+SELECT
+  m.home_club_id AS homeClubId,
+  m.away_club_id AS awayClubId
+FROM matches m
+WHERE m.id = ?
+`;
+
+export const LIST_MATCH_LINEUP_SIDES_SQL = `
+SELECT
+  l.club_id AS clubId,
+  c.name AS clubName,
+  l.formation AS formation
+FROM match_team_lineups l
+JOIN clubs c ON c.id = l.club_id
+WHERE l.match_id = ?
+`;
+
+export const LIST_MATCH_LINEUP_PLAYERS_SQL = `
+SELECT
+  l.club_id AS clubId,
+  p.id AS playerId,
+  p.display_name AS displayName,
+  lp.shirt_number AS shirtNumber,
+  lp.grid AS grid,
+  lp.sort_order AS sortOrder
+FROM match_team_lineups l
+JOIN match_lineup_players lp ON lp.match_team_lineup_id = l.id
+JOIN players p ON p.id = lp.player_id
+WHERE l.match_id = ?
+ORDER BY l.club_id ASC, lp.sort_order ASC
+`;
+
+export function mapLineupPlayer(row: LineupPlayerRow): LineupPlayer {
+  return {
+    playerId: row.playerId,
+    displayName: row.displayName,
+    shirtNumber: row.shirtNumber,
+    grid: row.grid,
+    sortOrder: row.sortOrder,
+  };
+}
+
+export function buildMatchLineups(
+  matchId: number,
+  clubIds: MatchClubIdsRow,
+  sides: LineupSideRow[],
+  players: LineupPlayerRow[],
+): MatchLineups | null {
+  const homeSide = sides.find((side) => side.clubId === clubIds.homeClubId);
+  const awaySide = sides.find((side) => side.clubId === clubIds.awayClubId);
+  if (!homeSide || !awaySide) {
+    return null;
+  }
+
+  const homePlayers = players
+    .filter((row) => row.clubId === clubIds.homeClubId)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map(mapLineupPlayer);
+  const awayPlayers = players
+    .filter((row) => row.clubId === clubIds.awayClubId)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map(mapLineupPlayer);
+
+  if (homePlayers.length !== 11 || awayPlayers.length !== 11) {
+    return null;
+  }
+
+  return {
+    matchId,
+    home: {
+      clubName: homeSide.clubName,
+      formation: homeSide.formation,
+      players: homePlayers,
+    },
+    away: {
+      clubName: awaySide.clubName,
+      formation: awaySide.formation,
+      players: awayPlayers,
+    },
+  };
 }

@@ -197,10 +197,10 @@ Broken into reviewable tickets (each = branch + PR):
 Broken into reviewable tickets (each = branch + PR):
 
 #### M3.1 — Lineup read + slot placement
-- [ ] Typed reads for both lineups of a match through `src/content/`.
-- [ ] Place 22 slots from the API grid when present; fall back to the formation string when a side’s grid is missing.
-- [ ] Keep the match header and add a temporary 22-slot readout.
-- [ ] **Test:** lineup smoke covers 11+11 reads, grid parse, home/away mapping, and formation fallback; simulator shows the readout.
+- [x] Typed reads for both lineups of a match through `src/content/`.
+- [x] Place 22 slots from the API grid when present; fall back to the formation string when a side’s grid is missing.
+- [x] Keep the match header and add a temporary 22-slot readout.
+- [x] **Test:** lineup smoke covers 11+11 reads, grid parse, home/away mapping, and formation fallback; simulator shows the readout.
 
 #### M3.2 — Pitch + debug reveal
 - [ ] Render both formations / 22 blank slots on one vertical pitch (home at the bottom, away at the top).
@@ -285,6 +285,7 @@ Working title only — rename before shipping.
 - [ ] Content schema migrations + versioning.
 - [ ] Import dry-run / diff reports before applying.
 - [ ] When the shipped DB grows, update snapshot checks with it: `scripts/content/import/slice.ts`, `validate.ts`, `validate-smoke.ts`, `query-smoke.ts`, and any PLAN test wording that still assumes the 15-match 2024/25 Big Six slice. Keep the scripts; change expected counts, clubs, seasons, and spot-check fixtures. The app reads live counts.
+- [ ] When older seasons first introduce a real five-player line (`5-3-2`, `5-4-1`, `3-5-2`, or similar), open that match on the simulator and check the pitch: the line of 5 spans the width, narrower rows stay centered, and names remain readable.
 - [ ] Matcher regression fixtures from real mis-guesses.
 - [x] CI: unit tests + typecheck. Import smoke added in M1.3.
 - [ ] Optional Maestro/Detox smoke later.
