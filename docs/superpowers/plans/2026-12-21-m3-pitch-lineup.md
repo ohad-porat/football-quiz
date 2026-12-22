@@ -27,7 +27,7 @@
 - Skip guessing, matcher, hints, scoring, timer, give up, and personal bests.
 - Agent runs lint, typecheck, and Node smokes, then starts or reloads the iOS Simulator. The user does all click testing.
 - Before each ticket is done: `npx expo lint`, `npx tsc --noEmit`, and `npm run typecheck`. Also run `npm run content:lineup-smoke` once that script exists.
-- Do not tick `PLAN.md` M3 checkboxes until the matching PR merges.
+- Do not tick `CHECKLIST.md` M3 checkboxes until the matching PR merges.
 - Commit only when the user has asked to execute this plan.
 
 ## File map
@@ -1494,5 +1494,5 @@ After the user finishes click testing and any fixes:
 
 1. Run a Bugbot review; report findings in chat only.
 2. Stop. The user decides what to fix.
-3. After fixes, or a decision to ship as-is: tick that ticket’s `PLAN.md` checkboxes, then commit, push, and open the PR.
+3. After fixes, or a decision to ship as-is: tick that ticket’s `CHECKLIST.md` checkboxes, then commit, push, and open the PR.
 4. Wait until CI is green. Do not merge until the user confirms.

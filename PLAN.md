@@ -2,7 +2,7 @@
 
 > Working title in-app: **The Great Football Quiz** (may change before store release).  
 > Repo / folder: `football-quiz`.  
-> Status: **Approved.** Track progress with checkboxes below (tick in the ticket PR).
+> Status: **Approved.** Track ticket progress in [`CHECKLIST.md`](CHECKLIST.md) (tick in the ticket PR).
 
 **Goal:** Ship an offline-first football quiz app (Android + iOS), starting with Guess the Lineup (Premier League), then expand games, competitions, languages, and online leaderboards in later releases.
 
@@ -144,94 +144,60 @@ Implementation sketch: normalize (NFKD, strip diacritics) → exact alias/canoni
 
 ## 6. MVP milestones (build & test one at a time)
 
-Each milestone should end with something you can run on **simulator** and, when relevant, an **APK on your phone**.
+Each milestone should end with something you can run on **simulator** and, when relevant, an **APK on your phone**. Ticket splits, tests, and progress ticks live in [`CHECKLIST.md`](CHECKLIST.md).
 
 ### M0 — Repo & app shell
-- [x] Expo TypeScript app named/branded **The Great Football Quiz**.
-- [x] Basic navigation stub (Home).
-- [x] EAS (or local) **Android installable build** path documented.
-- [x] **Test:** app opens on Android emulator + one APK install on phone.
+- Expo TypeScript app named/branded **The Great Football Quiz**.
+- Basic navigation stub (Home).
+- EAS (or local) **Android installable build** path documented.
+- **Test:** app opens on Android emulator + one APK install on phone.
 
 ### M1 — Content pipeline (PL; start with a 15-match 2024/25 Big Six slice)
-
-Broken into reviewable tickets (each = branch + PR):
-
-#### M1.1 — Schema + empty DB
-- [x] SQLite schema for competitions, seasons, clubs, players, aliases, matches, lineups.
-- [x] Curated-safe upsert helpers (re-import must not overwrite hand fixes).
-- [x] Script to create empty `assets/content.sqlite`.
-- [x] **Test:** empty DB opens; upsert smoke test preserves curated fields.
-
-#### M1.2 — API client
-- [x] API-Football TypeScript client, env key, rate-limit/backoff, `.env.example`.
-- [x] **Test:** dry-fetch PL fixtures for one season (logged, not necessarily written).
-
-#### M1.3 — Import pipeline
-- [x] Import clubs/players/matches/lineups/formations for **15** finished **2024/25** Big Six vs Big Six games (all 6 clubs represented). Free tier cannot access 2025/26.
-- [x] Idempotent upserts by stable API IDs; curated fields preserved.
-- [x] **Test:** re-run import without duplicates or clobbering curated edits.
-
-#### M1.4 — Validate + ship
-- [x] Validation CLI (counts, missing 11+11, missing formations).
-- [x] Generate/ship filled `assets/content.sqlite`.
-- [x] **Test:** report looks sane; spot-check 2–3 known matches.
+- SQLite schema, curated-safe upserts, and a shippable `assets/content.sqlite`.
+- API-Football client (build-time only) and env key.
+- Import clubs, players, matches, lineups, and formations for **15** finished **2024/25** Big Six vs Big Six games.
+- Idempotent upserts by stable API IDs; curated fields preserved.
+- Validation CLI (counts, missing 11+11, missing formations).
+- **Test:** re-import without duplicates; report looks sane; spot-check 2–3 known matches.
 
 ### M2 — Match picker
-
-Broken into reviewable tickets (each = branch + PR):
-
-#### M2.1 — Content read path
-- [x] Install `expo-sqlite` and open bundled `assets/content.sqlite` in the app.
-- [x] Typed reads for matches and seasons through a `src/content/` module.
-- [x] **Test:** simulator shows 15 matches loaded; query smoke covers list, team search, and season filter.
-
-#### M2.2 — Match picker
-- [x] List/search matches (team name, season).
-- [x] Random match from the current filter, falling back to all imported matches if the filter is empty.
-- [x] Live caption under Random naming the current pool.
-- [x] Match stub after a pick (teams, date, season, score).
-- [x] **Test:** find a club’s games; Random returns imported fixtures only.
+- Open the bundled content DB in the app and read matches and seasons through `src/content/`.
+- List/search matches (team name, season).
+- Random match from the current filter, falling back to all imported matches if the filter is empty.
+- Match stub after a pick (teams, date, season, score).
+- **Test:** simulator shows loaded matches; find a club’s games; Random returns imported fixtures only.
 
 ### M3 — Pitch UI + lineup reveal (no guessing yet)
-
-Broken into reviewable tickets (each = branch + PR):
-
-#### M3.1 — Lineup read + slot placement
-- [x] Typed reads for both lineups of a match through `src/content/`.
-- [x] Place 22 slots from the API grid when present; fall back to the formation string when a side’s grid is missing.
-- [x] Keep the match header and add a temporary 22-slot readout.
-- [x] **Test:** lineup smoke covers 11+11 reads, grid parse, home/away mapping, and formation fallback; simulator shows the readout.
-
-#### M3.2 — Pitch + debug reveal
-- [ ] Render both formations / 22 blank slots on one vertical pitch (home at the bottom, away at the top).
-- [ ] Reveal names control for layout QA, visible on the M3 match screen.
-- [ ] **Test:** several matches look correct on phone-sized screens; reveal shows all 22 names.
+- Read both lineups and place 22 slots from the API grid when present; fall back to the formation string when a side’s grid is missing.
+- Render both formations / 22 blank slots on one vertical pitch (home at the bottom, away at the top).
+- Reveal names control for layout QA, visible on the M3 match screen.
+- **Test:** several matches look correct on phone-sized screens; reveal shows all 22 names.
 
 ### M4 — Guessing + name matcher
-- [ ] Single input; correct guesses fill slots; progress X/22.
-- [ ] Unit tests for matching cases (surname, accents, typo, mononym, ambiguous surname).
-- [ ] **Test:** play one match on emulator; intentional typos/accents behave as designed.
+- Single input; correct guesses fill slots; progress X/22.
+- Unit tests for matching cases (surname, accents, typo, mononym, ambiguous surname).
+- **Test:** play one match on emulator; intentional typos/accents behave as designed.
 
 ### M5 — Modes, timer, scoring, hints, give up
-- [ ] Timed vs Unlimited.
-- [ ] Hint on slot tap (first letter) + point cost.
-- [ ] Give up → results screen (full lineups, misses, score).
-- [ ] **Test:** full round both modes on phone APK.
+- Timed vs Unlimited.
+- Hint on slot tap (first letter) + point cost.
+- Give up → results screen (full lineups, misses, score).
+- **Test:** full round both modes on phone APK.
 
 ### M6 — Personal bests
-- [ ] Persist runs; overall Timed / Unlimited top 10.
-- [ ] End screen place line only when in top 10.
-- [ ] **Test:** force a few scores; order and place line correct; survives app restart.
+- Persist runs; overall Timed / Unlimited top 10.
+- End screen place line only when in top 10.
+- **Test:** force a few scores; order and place line correct; survives app restart.
 
 ### M7 — Polish for store-ready Lineup MVP
-- [ ] Empty/error states, keyboard UX, basic accessibility, app icon/splash, English copy pass.
-- [ ] Content version shown in settings (for support).
-- [ ] Release checklist: Play + App Store assets, privacy text (offline, no accounts).
-- [ ] **Test:** release-candidate APK/IPA; full playtest on physical Android; iOS Simulator + device if available.
+- Empty/error states, keyboard UX, basic accessibility, app icon/splash, English copy pass.
+- Content version shown in settings (for support).
+- Release checklist: Play + App Store assets, privacy text (offline, no accounts).
+- **Test:** release-candidate APK/IPA; full playtest on physical Android; iOS Simulator + device if available.
 
 ### M8 — Public release
-- [ ] Submit Google Play + App Store.
-- [ ] Tag content + app version together.
+- Submit Google Play + App Store.
+- Tag content + app version together.
 
 **MVP done when:** public Lineup quiz, PL (~2 seasons), offline, personal bests, both stores.
 
@@ -241,54 +207,56 @@ Broken into reviewable tickets (each = branch + PR):
 
 Track expansions as separate releases. Order below is suggested, not rigid.
 
+Progress ticks for this roadmap live in [`CHECKLIST.md`](CHECKLIST.md).
+
 ### Content & Lineup expansions
-- [ ] **Pro month dump:** deep PL history + top-5 leagues + UCL + Europa/UEFA Cup (as far as lineups allow).
-- [ ] League / competition picker for Guess the Lineup.
-- [ ] Championship, other 2nd tiers where lineup coverage is solid.
-- [ ] **Ligat Ha'al** (validate lineup coverage per season before promising).
-- [ ] Free-tier periodic updates for leagues you already track.
-- [ ] **Classics / featured** match flag + short curated list (hand and/or heuristics).
-- [ ] Richer aliases (known one-names, common misspellings) without accepting slang nicknames by default.
-- [ ] Optional: per-slot position guessing later.
+- **Pro month dump:** deep PL history + top-5 leagues + UCL + Europa/UEFA Cup (as far as lineups allow).
+- League / competition picker for Guess the Lineup.
+- Championship, other 2nd tiers where lineup coverage is solid.
+- **Ligat Ha'al** (validate lineup coverage per season before promising).
+- Free-tier periodic updates for leagues you already track.
+- **Classics / featured** match flag + short curated list (hand and/or heuristics).
+- Richer aliases (known one-names, common misspellings) without accepting slang nicknames by default.
+- Optional: per-slot position guessing later.
 
 ### Game 2 — Guess the Crest
-- [ ] Club crest assets (licensed / owned pipeline) + local files.
-- [ ] Type club name with same forgiving matcher.
-- [ ] Rounds (~10); score = accuracy + speed.
-- [ ] Continent (and later country) filters.
+- Club crest assets (licensed / owned pipeline) + local files.
+- Type club name with same forgiving matcher.
+- Rounds (~10); score = accuracy + speed.
+- Continent (and later country) filters.
 
 ### Game 3 — Geography
-- [ ] Crest and/or stadium photo → tap country on map.
-- [ ] Continent filter → show **that continent’s map only**.
-- [ ] Rounds (~10); score = accuracy + speed.
-- [ ] Evaluate map library early on a spike (Expo-friendly).
+- Crest and/or stadium photo → tap country on map.
+- Continent filter → show **that continent’s map only**.
+- Rounds (~10); score = accuracy + speed.
+- Evaluate map library early on a spike (Expo-friendly).
 
 ### Game 4 — Guess the player by career path
 Working title only — rename before shipping.
-- [ ] Show a player’s club career path (ordered clubs / spells; exact UI TBD).
-- [ ] Type the player’s name with the same forgiving matcher.
-- [ ] Rounds (~10); score = accuracy + speed.
-- [ ] Data: derive from owned transfers/career history (import + curated); filters TBD (league/era).
-- [ ] Spec + name the mode properly before implementation.
+- Show a player’s club career path (ordered clubs / spells; exact UI TBD).
+- Type the player’s name with the same forgiving matcher.
+- Rounds (~10); score = accuracy + speed.
+- Data: derive from owned transfers/career history (import + curated); filters TBD (league/era).
+- Spec + name the mode properly before implementation.
 
 ### Platform & product
-- [ ] **i18n:** Hebrew + RTL first; then Spanish, French, Portuguese, Russian, Arabic, …
-- [ ] Localized club/player **aliases** per language where needed.
-- [ ] Online accounts + display names.
-- [ ] **Online leaderboards** (separate from My best runs).
-- [ ] Optional submit-to-online after a run when logged in.
-- [ ] Monetization revisit only if traction (ads / IAP / etc.) — not designed now.
-- [ ] On-demand content packs if app binary grows too large (DB + images).
-- [ ] Settings: clear personal runs, content version, legal.
+- **i18n:** Hebrew + RTL first; then Spanish, French, Portuguese, Russian, Arabic, …
+- Localized club/player **aliases** per language where needed.
+- Online accounts + display names.
+- **Online leaderboards** (separate from My best runs).
+- Optional submit-to-online after a run when logged in.
+- Monetization revisit only if traction (ads / IAP / etc.) — not designed now.
+- On-demand content packs if app binary grows too large (DB + images).
+- Settings: clear personal runs, content version, legal.
 
 ### Engineering hygiene (ongoing)
-- [ ] Content schema migrations + versioning.
-- [ ] Import dry-run / diff reports before applying.
-- [ ] When the shipped DB grows, update snapshot checks with it: `scripts/content/import/slice.ts`, `validate.ts`, `validate-smoke.ts`, `query-smoke.ts`, and any PLAN test wording that still assumes the 15-match 2024/25 Big Six slice. Keep the scripts; change expected counts, clubs, seasons, and spot-check fixtures. The app reads live counts.
-- [ ] When older seasons first introduce a real five-player line (`5-3-2`, `5-4-1`, `3-5-2`, or similar), open that match on the simulator and check the pitch: the line of 5 spans the width, narrower rows stay centered, and names remain readable.
-- [ ] Matcher regression fixtures from real mis-guesses.
-- [x] CI: unit tests + typecheck. Import smoke added in M1.3.
-- [ ] Optional Maestro/Detox smoke later.
+- Content schema migrations + versioning.
+- Import dry-run / diff reports before applying.
+- When the shipped DB grows, update snapshot checks with it: `scripts/content/import/slice.ts`, `validate.ts`, `validate-smoke.ts`, `query-smoke.ts`, and any PLAN test wording that still assumes the 15-match 2024/25 Big Six slice. Keep the scripts; change expected counts, clubs, seasons, and spot-check fixtures. The app reads live counts.
+- When older seasons first introduce a real five-player line (`5-3-2`, `5-4-1`, `3-5-2`, or similar), open that match on the simulator and check the pitch: the line of 5 spans the width, narrower rows stay centered, and names remain readable.
+- Matcher regression fixtures from real mis-guesses.
+- CI: unit tests + typecheck. Import smoke added in M1.3.
+- Optional Maestro/Detox smoke later.
 
 ---
 
