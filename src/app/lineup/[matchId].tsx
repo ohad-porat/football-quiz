@@ -1,23 +1,30 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LineupReadout } from '@/components/LineupReadout';
 import { formatMatchDate, formatSeasonLabel } from '@/content/format';
-import { getMatch } from '@/content/repository';
-import type { MatchSummary } from '@/content/types';
+import { getMatch, getMatchLineups } from '@/content/repository';
+import type { MatchLineups, MatchSummary } from '@/content/types';
+import { placeMatchLineups } from '@/lineup/place';
+import type { PlacedMatch } from '@/lineup/types';
 import { colors } from '@/theme/colors';
 
-export default function MatchStubScreen() {
+type LoadedMatch = {
+  id: number;
+  match: MatchSummary | null;
+  lineups: MatchLineups | null;
+  placed: PlacedMatch | null;
+};
+
+export default function MatchScreen() {
   const db = useSQLiteContext();
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const parsedId = Number(Array.isArray(matchId) ? matchId[0] : matchId);
   const validId = Number.isInteger(parsedId) ? parsedId : null;
-  const [loaded, setLoaded] = useState<{
-    id: number;
-    match: MatchSummary | null;
-  } | null>(null);
+  const [loaded, setLoaded] = useState<LoadedMatch | null>(null);
 
   useEffect(() => {
     if (validId === null) {
@@ -25,15 +32,25 @@ export default function MatchStubScreen() {
     }
 
     let cancelled = false;
-    void getMatch(db, validId)
-      .then((row) => {
+    void Promise.all([getMatch(db, validId), getMatchLineups(db, validId)])
+      .then(([match, lineups]) => {
         if (!cancelled) {
-          setLoaded({ id: validId, match: row });
+          setLoaded({
+            id: validId,
+            match,
+            lineups,
+            placed: lineups ? placeMatchLineups(lineups) : null,
+          });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setLoaded({ id: validId, match: null });
+          setLoaded({
+            id: validId,
+            match: null,
+            lineups: null,
+            placed: null,
+          });
         }
       });
 
@@ -42,8 +59,10 @@ export default function MatchStubScreen() {
     };
   }, [db, validId]);
 
-  const match: MatchSummary | null | undefined =
-    validId === null ? null : loaded?.id === validId ? loaded.match : undefined;
+  const current = validId === null ? null : loaded?.id === validId ? loaded : undefined;
+  const match = current === undefined ? undefined : current === null ? null : current.match;
+  const lineups = current && current !== null ? current.lineups : null;
+  const placed = current && current !== null ? current.placed : null;
 
   const score =
     match && match.homeGoals !== null && match.awayGoals !== null
@@ -52,28 +71,38 @@ export default function MatchStubScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      {match === undefined ? (
-        <Text style={styles.meta}>Loading match…</Text>
-      ) : match === null ? (
-        <Text style={styles.title}>Match not found.</Text>
-      ) : (
-        <View style={styles.block}>
-          <Text style={styles.title}>
-            {match.homeClubName} vs {match.awayClubName}
-          </Text>
-          <Text style={styles.meta}>{formatMatchDate(match.kickoffUtc)}</Text>
-          <Text style={styles.meta}>{formatSeasonLabel(match.seasonYear)}</Text>
-          {score ? <Text style={styles.score}>{score}</Text> : null}
-        </View>
-      )}
+      <ScrollView contentContainerStyle={styles.content}>
+        {match === undefined ? (
+          <Text style={styles.meta}>Loading match…</Text>
+        ) : match === null ? (
+          <Text style={styles.title}>Match not found.</Text>
+        ) : (
+          <View style={styles.block}>
+            <Text style={styles.title}>
+              {match.homeClubName} vs {match.awayClubName}
+            </Text>
+            <Text style={styles.meta}>{formatMatchDate(match.kickoffUtc)}</Text>
+            <Text style={styles.meta}>{formatSeasonLabel(match.seasonYear)}</Text>
+            {score ? <Text style={styles.score}>{score}</Text> : null}
+            {lineups && placed ? (
+              <>
+                <LineupReadout team={lineups.away} slots={placed.away} />
+                <LineupReadout team={lineups.home} slots={placed.home} />
+              </>
+            ) : (
+              <Text style={styles.meta}>Lineups unavailable.</Text>
+            )}
+          </View>
+        )}
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.back()}
-        style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
-      >
-        <Text style={styles.backLabel}>Back to matches</Text>
-      </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.back()}
+          style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
+        >
+          <Text style={styles.backLabel}>Back to matches</Text>
+        </Pressable>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -82,8 +111,11 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.pitchDeep,
+  },
+  content: {
     paddingHorizontal: 24,
     paddingTop: 24,
+    paddingBottom: 32,
     gap: 24,
   },
   block: {

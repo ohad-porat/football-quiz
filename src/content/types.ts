@@ -26,3 +26,43 @@ export type MatchRow = {
   homeGoals: number | null;
   awayGoals: number | null;
 };
+
+export type LineupPlayer = {
+  playerId: number;
+  displayName: string;
+  shirtNumber: number | null;
+  grid: string | null;
+  sortOrder: number;
+};
+
+export type TeamLineup = {
+  clubName: string;
+  formation: string | null;
+  players: LineupPlayer[];
+};
+
+export type MatchLineups = {
+  matchId: number;
+  home: TeamLineup;
+  away: TeamLineup;
+};
+
+export type MatchClubIdsRow = {
+  homeClubId: number;
+  awayClubId: number;
+};
+
+export type LineupSideRow = {
+  clubId: number;
+  clubName: string;
+  formation: string | null;
+};
+
+export type LineupPlayerRow = {
+  clubId: number;
+  playerId: number;
+  displayName: string;
+  shirtNumber: number | null;
+  grid: string | null;
+  sortOrder: number;
+};
