@@ -117,6 +117,7 @@ async function main(): Promise<void> {
     lastname: 'Saka',
   });
   assert(saka.displayName === 'Bukayo Saka', 'full display name from profile');
+  assert(saka.pitchName === 'Saka', 'pitch name is football surname');
   assert(saka.firstname === 'Bukayo', 'common first name');
   assert(saka.lastname === 'Saka', 'lastname');
   assert(saka.aliases.includes('Bukayo Saka'), 'full-name alias');
@@ -130,6 +131,7 @@ async function main(): Promise<void> {
     lastname: 'Son',
   });
   assert(son.displayName === 'Son Heung-Min', 'keep known family-name-first display');
+  assert(son.pitchName === 'Son', 'family-name-first pitch name');
   assert(son.aliases.includes('Son'), 'Son alias');
   assert(son.aliases.includes('Heung-Min'), 'given-name alias');
 
@@ -139,6 +141,7 @@ async function main(): Promise<void> {
     lastname: 'Salah Hamed Mahrous Ghaly',
   });
   assert(salah.displayName === 'Mohamed Salah', 'quiz display uses lineup surname');
+  assert(salah.pitchName === 'Salah', 'pitch name ignores legal lastname');
   assert(salah.lastname === 'Salah Hamed Mahrous Ghaly', 'store legal lastname');
   assert(salah.aliases.includes('Salah'), 'football surname alias');
   assert(salah.aliases.includes('M. Salah'), 'lineup abbreviation alias');
@@ -149,7 +152,23 @@ async function main(): Promise<void> {
     lastname: 'Santana de Moraes',
   });
   assert(ederson.displayName === 'Ederson', 'keep mononym lineup display');
+  assert(ederson.pitchName === 'Ederson', 'mononym pitch name');
   assert(ederson.isMononym, 'mononym flag');
+
+  const vanDijk = resolveImportedPlayer('V. van Dijk', {
+    name: 'V. van Dijk',
+    firstname: 'Virgil',
+    lastname: 'van Dijk',
+  });
+  assert(vanDijk.displayName === 'Virgil van Dijk', 'particle surname stays on display name');
+  assert(vanDijk.pitchName === 'van Dijk', 'particle surname stays on pitch name');
+
+  const macAllister = resolveImportedPlayer('A. Mac Allister', {
+    name: 'A. Mac Allister',
+    firstname: 'Alexis',
+    lastname: 'Mac Allister',
+  });
+  assert(macAllister.pitchName === 'Mac Allister', 'Mac particle stays on pitch name');
   assert(ederson.aliases.includes('Ederson'), 'mononym alias');
 
   const games: ApiFootballFixture[] = [
@@ -233,7 +252,7 @@ async function main(): Promise<void> {
     );
     const player = db.prepare(`SELECT id FROM players LIMIT 1`).get() as { id: number };
     db.prepare(
-      `UPDATE players SET display_name_curated = 1, display_name = 'Curated Name' WHERE id = ?`,
+      `UPDATE players SET display_name_curated = 1, display_name = 'Curated Name', pitch_name = 'Curated' WHERE id = ?`,
     ).run(player.id);
     const lineup = db
       .prepare(`SELECT id FROM match_team_lineups LIMIT 1`)
@@ -262,8 +281,8 @@ async function main(): Promise<void> {
       .prepare(`SELECT name FROM clubs WHERE api_football_id = 42`)
       .get() as { name: string };
     const playerAfter = db2
-      .prepare(`SELECT display_name FROM players WHERE id = ?`)
-      .get(player.id) as { display_name: string };
+      .prepare(`SELECT display_name, pitch_name FROM players WHERE id = ?`)
+      .get(player.id) as { display_name: string; pitch_name: string };
     const formationAfter = db2
       .prepare(`SELECT formation FROM match_team_lineups WHERE id = ?`)
       .get(lineup.id) as { formation: string };
@@ -271,6 +290,7 @@ async function main(): Promise<void> {
 
     assert(arsenalAfter.name === 'Arsenal FC', 'curated club name preserved');
     assert(playerAfter.display_name === 'Curated Name', 'curated player name preserved');
+    assert(playerAfter.pitch_name === 'Curated', 'curated player pitch name preserved');
     assert(formationAfter.formation === '3-5-2', 'curated formation preserved');
 
     console.log('import smoke-test passed');

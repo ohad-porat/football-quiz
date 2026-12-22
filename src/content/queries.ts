@@ -105,6 +105,7 @@ SELECT
   l.club_id AS clubId,
   p.id AS playerId,
   p.display_name AS displayName,
+  p.pitch_name AS pitchName,
   lp.shirt_number AS shirtNumber,
   lp.grid AS grid,
   lp.sort_order AS sortOrder
@@ -119,6 +120,7 @@ export function mapLineupPlayer(row: LineupPlayerRow): LineupPlayer {
   return {
     playerId: row.playerId,
     displayName: row.displayName,
+    pitchName: row.pitchName,
     shirtNumber: row.shirtNumber,
     grid: row.grid,
     sortOrder: row.sortOrder,

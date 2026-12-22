@@ -239,10 +239,11 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
     }
 
     const players = db
-      .prepare(`SELECT id, display_name, firstname FROM players`)
+      .prepare(`SELECT id, display_name, pitch_name, firstname FROM players`)
       .all() as Array<{
       id: number;
       display_name: string;
+      pitch_name: string;
       firstname: string | null;
     }>;
     const aliasStmt = db.prepare(
@@ -254,6 +255,13 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
           issues,
           'missing-firstname',
           `${player.display_name} is missing a firstname`,
+        );
+      }
+      if (!player.pitch_name?.trim()) {
+        addIssue(
+          issues,
+          'missing-pitch-name',
+          `${player.display_name} is missing a pitch name`,
         );
       }
       if (ABBREVIATED_NAME.test(player.display_name)) {

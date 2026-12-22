@@ -80,6 +80,7 @@ async function enrichImportedPlayerNames(
     const playerId = upsertPlayer(db, {
       apiFootballId: row.api_football_id,
       displayName: resolved.displayName,
+      pitchName: resolved.pitchName,
       firstname: resolved.firstname,
       lastname: resolved.lastname,
       isMononym: resolved.isMononym,
@@ -116,6 +117,7 @@ function upsertLineupSide(
     const playerId = upsertPlayer(db, {
       apiFootballId: entry.player.id,
       displayName: resolved.displayName,
+      pitchName: resolved.pitchName,
       firstname: resolved.firstname,
       lastname: resolved.lastname,
       isMononym: resolved.isMononym,

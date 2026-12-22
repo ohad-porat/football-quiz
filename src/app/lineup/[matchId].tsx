@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { LineupReadout } from '@/components/LineupReadout';
+import { PitchView } from '@/components/PitchView';
 import { formatMatchDate, formatSeasonLabel } from '@/content/format';
 import { getMatch, getMatchLineups } from '@/content/repository';
 import type { MatchLineups, MatchSummary } from '@/content/types';
@@ -25,6 +25,8 @@ export default function MatchScreen() {
   const parsedId = Number(Array.isArray(matchId) ? matchId[0] : matchId);
   const validId = Number.isInteger(parsedId) ? parsedId : null;
   const [loaded, setLoaded] = useState<LoadedMatch | null>(null);
+  const [revealedForId, setRevealedForId] = useState<number | null>(null);
+  const revealed = validId !== null && revealedForId === validId;
 
   useEffect(() => {
     if (validId === null) {
@@ -86,8 +88,26 @@ export default function MatchScreen() {
             {score ? <Text style={styles.score}>{score}</Text> : null}
             {lineups && placed ? (
               <>
-                <LineupReadout team={lineups.away} slots={placed.away} />
-                <LineupReadout team={lineups.home} slots={placed.home} />
+                <Text style={styles.sideLabel}>
+                  {lineups.away.clubName} · {lineups.away.formation ?? 'unknown formation'}
+                </Text>
+                <PitchView home={placed.home} away={placed.away} revealed={revealed} />
+                <Text style={styles.sideLabel}>
+                  {lineups.home.clubName} · {lineups.home.formation ?? 'unknown formation'}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    setRevealedForId((currentId) =>
+                      currentId === validId ? null : validId,
+                    )
+                  }
+                  style={({ pressed }) => [styles.reveal, pressed && styles.backPressed]}
+                >
+                  <Text style={styles.backLabel}>
+                    {revealed ? 'Hide names' : 'Reveal names'}
+                  </Text>
+                </Pressable>
               </>
             ) : (
               <Text style={styles.meta}>Lineups unavailable.</Text>
@@ -135,6 +155,18 @@ const styles = StyleSheet.create({
     fontFamily: 'DMSans_700Bold',
     fontSize: 28,
     color: colors.accent,
+  },
+  sideLabel: {
+    fontFamily: 'DMSans_700Bold',
+    fontSize: 14,
+    color: colors.cream,
+    textAlign: 'center',
+  },
+  reveal: {
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    paddingVertical: 12,
+    alignItems: 'center',
   },
   back: {
     borderWidth: 1.5,

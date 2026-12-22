@@ -73,9 +73,10 @@ Broken into reviewable tickets (each = branch + PR):
 
 #### M3.2 — Pitch + debug reveal
 
-- [ ] Render both formations / 22 blank slots on one vertical pitch (home at the bottom, away at the top).
-- [ ] Reveal names control for layout QA, visible on the M3 match screen.
-- [ ] **Test:** several matches look correct on phone-sized screens; reveal shows all 22 names.
+- [x] Render both formations / 22 blank slots on one vertical pitch (home at the bottom, away at the top).
+- [x] Reveal names control for layout QA, visible on the M3 match screen.
+- [x] Persist each player’s football pitch name; keep full `display_name` for later use.
+- [x] **Test:** several matches look correct on phone-sized screens; reveal shows all 22 pitch names.
 
 #### M3.3 — Match kit colors
 

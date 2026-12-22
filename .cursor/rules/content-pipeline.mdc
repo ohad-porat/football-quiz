@@ -19,7 +19,7 @@ Quiz data is owned locally. API-Football is a **build-time** hose only.
 - Re-imports must be idempotent
 - Preserve hand fixes when curated flags are set:
   - clubs: `name_curated`
-  - players: `display_name_curated`
+  - players: `display_name_curated` (also locks `pitch_name`)
   - formations: `formation_curated`
   - aliases: `source = curated` is never demoted by import
 - Scripts live under `scripts/content/`, not in `src/app/`
