@@ -77,6 +77,14 @@ Broken into reviewable tickets (each = branch + PR):
 - [ ] Reveal names control for layout QA, visible on the M3 match screen.
 - [ ] **Test:** several matches look correct on phone-sized screens; reveal shows all 22 names.
 
+#### M3.3 — Match kit colors
+
+- [ ] Store each side’s match kit colors from the lineup import: outfield and goalkeeper primary, number, and border.
+- [ ] Paint pitch markers with those kit colors, using keeper colors for keepers.
+- [ ] Fall back to the current cream markers when a side has no usable kit colors.
+- [ ] Re-import and ship `assets/content.sqlite`.
+- [ ] **Test:** several matches show distinct kits, including a white kit and a close color pair; names stay readable on reveal.
+
 ### M4 — Guessing + name matcher
 
 - [ ] Single input; correct guesses fill slots; progress X/22.
