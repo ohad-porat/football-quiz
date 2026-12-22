@@ -3,6 +3,7 @@ export type PlacementSource = 'grid' | 'formation';
 export type PlacedSlot = {
   playerId: number;
   displayName: string;
+  pitchName: string;
   sortOrder: number;
   source: PlacementSource;
   row: number;

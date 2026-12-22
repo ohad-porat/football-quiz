@@ -21,6 +21,7 @@ export type ClubInput = {
 export type PlayerInput = {
   apiFootballId: number;
   displayName: string;
+  pitchName: string;
   firstname?: string | null;
   lastname?: string | null;
   isMononym?: boolean;
@@ -189,15 +190,16 @@ export function upsertPlayer(db: ContentDb, input: PlayerInput): number {
   if (!existing) {
     db.prepare(
       `INSERT INTO players (
-         api_football_id, display_name, firstname, lastname, is_mononym,
+         api_football_id, display_name, pitch_name, firstname, lastname, is_mononym,
          display_name_curated, created_at, updated_at
        ) VALUES (
-         @apiFootballId, @displayName, @firstname, @lastname, @isMononym,
+         @apiFootballId, @displayName, @pitchName, @firstname, @lastname, @isMononym,
          0, @now, @now
        )`,
     ).run({
       apiFootballId: input.apiFootballId,
       displayName: input.displayName,
+      pitchName: input.pitchName,
       firstname: input.firstname ?? null,
       lastname: input.lastname ?? null,
       isMononym,
@@ -212,6 +214,7 @@ export function upsertPlayer(db: ContentDb, input: PlayerInput): number {
     db.prepare(
       `UPDATE players SET
          display_name = @displayName,
+         pitch_name = @pitchName,
          firstname = @firstname,
          lastname = @lastname,
          is_mononym = @isMononym,
@@ -220,6 +223,7 @@ export function upsertPlayer(db: ContentDb, input: PlayerInput): number {
     ).run({
       id: existing.id,
       displayName: input.displayName,
+      pitchName: input.pitchName,
       firstname: input.firstname ?? null,
       lastname: input.lastname ?? null,
       isMononym,

@@ -45,7 +45,7 @@ Replace the stub and M3.1 readout with the pitch.
 
 - Draw one vertical pitch and 22 blank markers from M3.1 coordinates.
 - Show home name + formation under the pitch and away name + formation above it.
-- Add **Reveal names** / **Hide names**. Reveal shows each starter’s display name on the marker.
+- Add **Reveal names** / **Hide names**. Reveal shows each starter’s football pitch name on the marker. Full `display_name` stays stored for later.
 - Keep Back to the picker.
 
 ## Architecture
@@ -169,7 +169,7 @@ Replace the readout with:
 - Away club name and formation above the pitch
 - One vertical pitch with 22 blank circular markers
 - Home club name and formation below the pitch
-- **Reveal names**. When on, each marker shows `displayName`. The control label becomes **Hide names**. Toggling off blanks the markers again
+- **Reveal names**. When on, each marker shows the stored football pitch name (`Saka`, `van Dijk`, `Son`). If two starters in the match share that pitch name, those markers use `T. Henry`. Full `displayName` stays in the DB for later. The control label becomes **Hide names**. Toggling off blanks the markers again
 
 Names wrap or shrink so they stay readable on a phone-sized screen. Use the existing pitch colors.
 
@@ -215,11 +215,12 @@ Agent runs lint, typecheck, and Node smokes, then starts or reloads the simulato
 - Open several matches, including a `4-2-3-1`, a `4-3-3`, and a back-three such as Chelsea vs Manchester City (`3-2-4-1`).
 - Both shapes sit on one vertical pitch: home keeper at the bottom, away keeper at the top.
 - Markers start blank.
-- **Reveal names** shows all 22 display names. **Hide names** blanks them again.
+- **Reveal names** shows all 22 pitch names (`Saka`, `van Dijk`, `Son`, `Mac Allister`). **Hide names** blanks them again.
+- Full display names stay in the DB even though the pitch uses the short label.
 - On a phone-sized screen, markers stay on the pitch and revealed names stay readable.
 - Back returns to the picker.
 
-Run `npx expo lint`, `npx tsc --noEmit`, and `npm run typecheck` before each PR is done. Content schema is unchanged, so content import/validate smokes stay as they are unless those files change.
+Run `npx expo lint`, `npx tsc --noEmit`, and `npm run typecheck` before each PR is done. If schema, import, or `assets/content.sqlite` changed, also run the content smokes and validation.
 
 ## CHECKLIST.md follow-through
 

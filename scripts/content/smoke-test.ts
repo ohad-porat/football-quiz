@@ -81,26 +81,30 @@ try {
   const playerId = upsertPlayer(db, {
     apiFootballId: 1001,
     displayName: 'Bukayo Saka',
+    pitchName: 'Saka',
     firstname: 'Bukayo',
     lastname: 'Saka',
   });
   db.prepare(
-    `UPDATE players SET display_name_curated = 1, display_name = 'Saka' WHERE id = ?`,
+    `UPDATE players SET display_name_curated = 1, display_name = 'Saka', pitch_name = 'Saka' WHERE id = ?`,
   ).run(playerId);
   upsertPlayer(db, {
     apiFootballId: 1001,
     displayName: 'Bukayo Something Else',
+    pitchName: 'Else',
     firstname: 'X',
     lastname: 'Y',
   });
   const player = db
-    .prepare(`SELECT display_name, firstname, lastname FROM players WHERE id = ?`)
+    .prepare(`SELECT display_name, pitch_name, firstname, lastname FROM players WHERE id = ?`)
     .get(playerId) as {
     display_name: string;
+    pitch_name: string;
     firstname: string | null;
     lastname: string | null;
   };
   assert(player.display_name === 'Saka', 'curated player display_name preserved');
+  assert(player.pitch_name === 'Saka', 'curated player pitch_name preserved');
   assert(player.firstname === 'Bukayo', 'curated firstname preserved');
   assert(player.lastname === 'Saka', 'curated lastname preserved');
 

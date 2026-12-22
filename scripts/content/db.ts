@@ -15,9 +15,25 @@ export function openContentDb(dbPath: string = CONTENT_DB_PATH): ContentDb {
   return db;
 }
 
+function migratePlayersPitchName(db: ContentDb): void {
+  const columns = db.prepare(`PRAGMA table_info(players)`).all() as Array<{
+    name: string;
+  }>;
+  if (columns.some((column) => column.name === 'pitch_name')) {
+    return;
+  }
+
+  db.exec(`ALTER TABLE players ADD COLUMN pitch_name TEXT NOT NULL DEFAULT ''`);
+}
+
 export function applySchema(db: ContentDb): void {
   const schema = fs.readFileSync(SCHEMA_PATH, 'utf8');
   db.exec(schema);
+  migratePlayersPitchName(db);
+  db.prepare(
+    `INSERT INTO content_meta (key, value) VALUES (@key, @value)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+  ).run({ key: 'schema_version', value: '2' });
 }
 
 export function initEmptyContentDb(dbPath: string = CONTENT_DB_PATH): ContentDb {
@@ -39,7 +55,7 @@ export function initEmptyContentDb(dbPath: string = CONTENT_DB_PATH): ContentDb 
   db.prepare(
     `INSERT INTO content_meta (key, value) VALUES (@key, @value)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
-  ).run({ key: 'schema_version', value: '1' });
+  ).run({ key: 'schema_version', value: '2' });
   db.prepare(
     `INSERT INTO content_meta (key, value) VALUES (@key, @value)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value`,

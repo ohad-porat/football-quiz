@@ -30,6 +30,7 @@ export type MatchRow = {
 export type LineupPlayer = {
   playerId: number;
   displayName: string;
+  pitchName: string;
   shirtNumber: number | null;
   grid: string | null;
   sortOrder: number;
@@ -62,6 +63,7 @@ export type LineupPlayerRow = {
   clubId: number;
   playerId: number;
   displayName: string;
+  pitchName: string;
   shirtNumber: number | null;
   grid: string | null;
   sortOrder: number;

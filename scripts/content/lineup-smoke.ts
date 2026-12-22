@@ -7,6 +7,7 @@ import { openContentDb } from './db';
 import { parseFormationLines } from '../../src/lineup/formation';
 import { parseGrid } from '../../src/lineup/parse-grid';
 import { placeMatchLineups } from '../../src/lineup/place';
+import { pitchLabelsForMatch } from '../../src/lineup/pitch-label';
 import { getMatchLineups, listMatches } from './node-repository';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -41,6 +42,21 @@ try {
   assert(first.home.players[0]?.grid === '1:1', 'Chelsea keeper grid');
   assert(first.away.players[0]?.grid === '1:1', 'City keeper grid');
   assert(first.home.players[0]?.displayName === 'Robert Sánchez', 'Chelsea keeper name');
+  assert(first.home.players[0]?.pitchName === 'Sánchez', 'Chelsea keeper pitch name');
+  assert(
+    first.home.players.every((player) => player.pitchName.trim().length > 0) &&
+      first.away.players.every((player) => player.pitchName.trim().length > 0),
+    'match 1 pitch names present',
+  );
+
+  const labels = pitchLabelsForMatch([
+    { playerId: 1, displayName: 'Thierry Henry', pitchName: 'Henry' },
+    { playerId: 2, displayName: 'Charlie Henry', pitchName: 'Henry' },
+    { playerId: 3, displayName: 'Bukayo Saka', pitchName: 'Saka' },
+  ]);
+  assert(labels.get(1) === 'T. Henry', 'collision uses first initial');
+  assert(labels.get(2) === 'C. Henry', 'second collision uses first initial');
+  assert(labels.get(3) === 'Saka', 'unique surname stays short');
 
   assert(getMatchLineups(db, 9999) === null, 'missing match returns null');
 

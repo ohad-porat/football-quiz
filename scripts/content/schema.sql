@@ -43,10 +43,11 @@ CREATE TABLE IF NOT EXISTS players (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   api_football_id INTEGER NOT NULL UNIQUE,
   display_name TEXT NOT NULL,
+  pitch_name TEXT NOT NULL,
   firstname TEXT,
   lastname TEXT,
   is_mononym INTEGER NOT NULL DEFAULT 0 CHECK (is_mononym IN (0, 1)),
-  -- When 1, import must not overwrite display_name / firstname / lastname / is_mononym
+  -- When 1, import must not overwrite display_name / pitch_name / firstname / lastname / is_mononym
   display_name_curated INTEGER NOT NULL DEFAULT 0 CHECK (display_name_curated IN (0, 1)),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL

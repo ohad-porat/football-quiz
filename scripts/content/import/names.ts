@@ -21,6 +21,7 @@ export type PlayerProfileName = {
 
 export type ResolvedPlayerName = {
   displayName: string;
+  pitchName: string;
   firstname: string | null;
   lastname: string | null;
   isMononym: boolean;
@@ -62,6 +63,27 @@ export function surnameFromDisplayName(displayName: string): string | null {
     start -= 1;
   }
   return parts.slice(start).join(' ');
+}
+
+/** Short football label for pitch markers, e.g. "Saka", "van Dijk", "Son", "Rodri". */
+export function pitchNameFromDisplayName(
+  displayName: string,
+  lastname: string | null = null,
+): string {
+  const name = displayName.trim();
+  if (!name) {
+    return name;
+  }
+  if (isMononym(name)) {
+    return name;
+  }
+
+  const familyLast = lastname?.trim() ?? '';
+  if (familyLast && name.toLowerCase().startsWith(`${familyLast.toLowerCase()} `)) {
+    return familyLast;
+  }
+
+  return surnameFromDisplayName(name) ?? name;
 }
 
 /** Matchable aliases derived from an API lineup name such as "B. Saka". */
@@ -150,6 +172,7 @@ export function resolveImportedPlayer(
 
   return {
     displayName,
+    pitchName: pitchNameFromDisplayName(displayName, lastname),
     firstname: mononym ? (firstname ?? displayName) : firstname,
     lastname: mononym && !lastname ? null : lastname,
     isMononym: mononym,

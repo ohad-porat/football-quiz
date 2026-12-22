@@ -137,6 +137,7 @@ function placeSide(team: TeamLineup, side: 'home' | 'away'): PlacedSlot[] {
     .map((point) => ({
       playerId: point.player.playerId,
       displayName: point.player.displayName,
+      pitchName: point.player.pitchName,
       sortOrder: point.player.sortOrder,
       source,
       row: point.row,
