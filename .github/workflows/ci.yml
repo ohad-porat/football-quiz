@@ -6,7 +6,8 @@ on:
     branches: [main]
 
 jobs:
-  check:
+  lint-and-typecheck:
+    name: Lint and typecheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -17,25 +18,55 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Typecheck
         run: npm run typecheck
-      - name: Content query smoke
-        run: npm run content:query-smoke
-      - name: Random picker smoke
-        run: npm run content:random-smoke
-      - name: Lineup placement smoke
-        run: npm run content:lineup-smoke
-      - name: Guess matcher smoke
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Guess matcher
         run: npm run content:matcher-smoke
-      - name: WAL replace smoke
-        run: npm run content:wal-replace-smoke
-      - name: Content DB smoke
-        run: npm run content:smoke
-      - name: API client smoke
+      - name: Lineup rules
+        run: npm run content:lineup-smoke
+      - name: Random picker
+        run: npm run content:random-smoke
+      - name: API client
         run: npm run content:api-smoke
-      - name: Import smoke
+
+  integration-tests:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Content DB schema and upserts
+        run: npm run content:smoke
+      - name: Content queries
+        run: npm run content:query-smoke
+      - name: Lineups from the shipped DB
+        run: npm run content:lineup-db-smoke
+      - name: Guess matcher on the shipped DB
+        run: npm run content:matcher-db-smoke
+      - name: WAL replace
+        run: npm run content:wal-replace-smoke
+      - name: Import
         run: npm run content:import-smoke
-      - name: Content DB validate
+      - name: Shipped DB validation
         run: npm run content:validate
-      - name: Validate smoke
+      - name: Validation rules
         run: npm run content:validate-smoke
