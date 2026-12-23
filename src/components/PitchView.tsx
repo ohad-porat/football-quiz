@@ -1,6 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
 import { PitchSlot } from '@/components/PitchSlot';
+import type { KitColors } from '@/content/types';
+import { markerPaintForSlot } from '@/lineup/kit-paint';
 import { pitchLabelsForMatch } from '@/lineup/pitch-label';
 import type { PlacedSlot } from '@/lineup/types';
 import { colors } from '@/theme/colors';
@@ -8,25 +10,44 @@ import { colors } from '@/theme/colors';
 type Props = {
   home: PlacedSlot[];
   away: PlacedSlot[];
+  homeKits: KitColors;
+  awayKits: KitColors;
   revealed: boolean;
 };
 
-export function PitchView({ home, away, revealed }: Props) {
-  const slots = [...away, ...home];
-  const labels = pitchLabelsForMatch(slots);
+export function PitchView({ home, away, homeKits, awayKits, revealed }: Props) {
+  const labels = pitchLabelsForMatch([...away, ...home]);
 
   return (
     <View style={styles.pitch}>
       <View style={styles.halfway} />
       <View style={styles.centerCircle} />
-      {slots.map((slot) => (
-        <PitchSlot
-          key={`${slot.playerId}-${slot.sortOrder}`}
-          slot={slot}
-          label={labels.get(slot.playerId) ?? slot.pitchName}
-          revealed={revealed}
-        />
-      ))}
+      {away.map((slot) => {
+        const paint = markerPaintForSlot(slot.row, awayKits);
+        return (
+          <PitchSlot
+            key={`${slot.playerId}-${slot.sortOrder}`}
+            slot={slot}
+            label={labels.get(slot.playerId) ?? slot.pitchName}
+            revealed={revealed}
+            fill={paint.fill}
+            border={paint.border}
+          />
+        );
+      })}
+      {home.map((slot) => {
+        const paint = markerPaintForSlot(slot.row, homeKits);
+        return (
+          <PitchSlot
+            key={`${slot.playerId}-${slot.sortOrder}`}
+            slot={slot}
+            label={labels.get(slot.playerId) ?? slot.pitchName}
+            revealed={revealed}
+            fill={paint.fill}
+            border={paint.border}
+          />
+        );
+      })}
     </View>
   );
 }

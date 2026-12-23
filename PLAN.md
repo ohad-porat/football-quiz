@@ -171,7 +171,7 @@ Each milestone should end with something you can run on **simulator** and, when 
 - Read both lineups and place 22 slots from the API grid when present; fall back to the formation string when a side’s grid is missing.
 - Render both formations / 22 blank slots on one vertical pitch (home at the bottom, away at the top).
 - Reveal names control for layout QA, visible on the M3 match screen.
-- Paint markers with each side’s match kit colors from the lineup import; fall back to cream when a primary is missing.
+- Paint all 11 markers with that side’s match kit colors; keepers use the same kit as the rest of the team. Fall back to cream when a primary is missing.
 - Later: shirt markers and slightly larger pitch names.
 - **Test:** several matches look correct on phone-sized screens; reveal shows all 22 names; kits are distinct, including a white kit and a close color pair.
 

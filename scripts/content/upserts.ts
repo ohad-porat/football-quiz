@@ -310,42 +310,65 @@ export function upsertMatch(db: ContentDb, input: MatchInput): number {
 
 export function upsertMatchTeamLineup(
   db: ContentDb,
-  input: { matchId: number; clubId: number; formation?: string | null },
+  input: {
+    matchId: number;
+    clubId: number;
+    formation?: string | null;
+    playerPrimary?: string | null;
+    playerBorder?: string | null;
+    gkPrimary?: string | null;
+    gkBorder?: string | null;
+  },
 ): number {
   const now = nowIso();
   const existing = db
     .prepare(
-      `SELECT id, formation_curated FROM match_team_lineups
+      `SELECT id, formation_curated, kit_curated FROM match_team_lineups
        WHERE match_id = ? AND club_id = ?`,
     )
     .get(input.matchId, input.clubId) as
-    | { id: number; formation_curated: number }
+    | { id: number; formation_curated: number; kit_curated: number }
     | undefined;
+
+  const colors = {
+    playerPrimary: input.playerPrimary ?? null,
+    playerBorder: input.playerBorder ?? null,
+    gkPrimary: input.gkPrimary ?? null,
+    gkBorder: input.gkBorder ?? null,
+  };
 
   if (!existing) {
     db.prepare(
       `INSERT INTO match_team_lineups (
-         match_id, club_id, formation, formation_curated, created_at, updated_at
-       ) VALUES (@matchId, @clubId, @formation, 0, @now, @now)`,
+         match_id, club_id, formation, player_primary, player_border, gk_primary, gk_border,
+         formation_curated, created_at, updated_at
+       ) VALUES (
+         @matchId, @clubId, @formation, @playerPrimary, @playerBorder, @gkPrimary, @gkBorder,
+         0, @now, @now
+       )`,
     ).run({
       matchId: input.matchId,
       clubId: input.clubId,
       formation: input.formation ?? null,
+      ...colors,
       now,
     });
-  } else if (existing.formation_curated === 1) {
-    db.prepare(
-      `UPDATE match_team_lineups SET updated_at = @now WHERE id = @id`,
-    ).run({ id: existing.id, now });
   } else {
     db.prepare(
       `UPDATE match_team_lineups SET
-         formation = @formation,
+         formation = CASE WHEN @writeFormation = 1 THEN @formation ELSE formation END,
+         player_primary = CASE WHEN @writeKits = 1 THEN @playerPrimary ELSE player_primary END,
+         player_border = CASE WHEN @writeKits = 1 THEN @playerBorder ELSE player_border END,
+         gk_primary = CASE WHEN @writeKits = 1 THEN @gkPrimary ELSE gk_primary END,
+         gk_border = CASE WHEN @writeKits = 1 THEN @gkBorder ELSE gk_border END,
          updated_at = @now
        WHERE id = @id`,
     ).run({
       id: existing.id,
       formation: input.formation ?? null,
+      ...colors,
+      writeFormation: existing.formation_curated === 1 ? 0 : 1,
+      writeKits: existing.kit_curated === 1 ? 0 : 1,
       now,
     });
   }

@@ -10,9 +10,11 @@ type Props = {
   slot: PlacedSlot;
   label: string;
   revealed: boolean;
+  fill: string;
+  border: string;
 };
 
-export function PitchSlot({ slot, label, revealed }: Props) {
+export function PitchSlot({ slot, label, revealed, fill, border }: Props) {
   return (
     <View
       style={[
@@ -23,7 +25,7 @@ export function PitchSlot({ slot, label, revealed }: Props) {
         },
       ]}
     >
-      <View style={styles.marker} />
+      <View style={[styles.marker, { backgroundColor: fill, borderColor: border }]} />
       {revealed ? (
         <Text
           adjustsFontSizeToFit

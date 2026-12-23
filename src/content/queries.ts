@@ -94,7 +94,11 @@ export const LIST_MATCH_LINEUP_SIDES_SQL = `
 SELECT
   l.club_id AS clubId,
   c.name AS clubName,
-  l.formation AS formation
+  l.formation AS formation,
+  l.player_primary AS playerPrimary,
+  l.player_border AS playerBorder,
+  l.gk_primary AS gkPrimary,
+  l.gk_border AS gkBorder
 FROM match_team_lineups l
 JOIN clubs c ON c.id = l.club_id
 WHERE l.match_id = ?
@@ -157,11 +161,23 @@ export function buildMatchLineups(
     home: {
       clubName: homeSide.clubName,
       formation: homeSide.formation,
+      kits: {
+        playerPrimary: homeSide.playerPrimary,
+        playerBorder: homeSide.playerBorder,
+        gkPrimary: homeSide.gkPrimary,
+        gkBorder: homeSide.gkBorder,
+      },
       players: homePlayers,
     },
     away: {
       clubName: awaySide.clubName,
       formation: awaySide.formation,
+      kits: {
+        playerPrimary: awaySide.playerPrimary,
+        playerBorder: awaySide.playerBorder,
+        gkPrimary: awaySide.gkPrimary,
+        gkBorder: awaySide.gkBorder,
+      },
       players: awayPlayers,
     },
   };
