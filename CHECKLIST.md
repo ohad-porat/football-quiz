@@ -219,4 +219,5 @@ Working title only — rename before shipping.
 - [ ] When older seasons first introduce a real five-player line (`5-3-2`, `5-4-1`, `3-5-2`, or similar), open that match on the simulator and check the pitch: the line of 5 spans the width, narrower rows stay centered, and names remain readable.
 - [ ] Matcher regression fixtures from real mis-guesses.
 - [x] CI: lint and typecheck, unit tests, integration tests.
+- [x] Manual GitHub Action that builds a test APK.
 - [ ] Optional Maestro/Detox smoke later.
