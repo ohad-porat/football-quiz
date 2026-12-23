@@ -20,6 +20,7 @@
     "content:wal-replace-smoke": "tsx scripts/content/wal-replace-smoke.ts",
     "content:random-smoke": "tsx scripts/content/random-smoke.ts",
     "content:lineup-smoke": "tsx scripts/content/lineup-smoke.ts",
+    "content:matcher-smoke": "tsx scripts/content/matcher-smoke.ts",
     "build:android:apk": "npx eas-cli build --platform android --profile preview",
     "build:android:dev": "npx eas-cli build --platform android --profile development",
     "lint": "expo lint"

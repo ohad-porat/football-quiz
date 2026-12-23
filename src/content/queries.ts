@@ -110,6 +110,11 @@ SELECT
   p.id AS playerId,
   p.display_name AS displayName,
   p.pitch_name AS pitchName,
+  (
+    SELECT group_concat(a.alias, char(31))
+    FROM player_aliases a
+    WHERE a.player_id = p.id AND a.source = 'curated'
+  ) AS curatedNames,
   lp.shirt_number AS shirtNumber,
   lp.grid AS grid,
   lp.sort_order AS sortOrder
@@ -125,6 +130,13 @@ export function mapLineupPlayer(row: LineupPlayerRow): LineupPlayer {
     playerId: row.playerId,
     displayName: row.displayName,
     pitchName: row.pitchName,
+    acceptedNames: [
+      ...new Set([
+        row.pitchName,
+        row.displayName,
+        ...(row.curatedNames?.split('\u001f') ?? []),
+      ]),
+    ],
     shirtNumber: row.shirtNumber,
     grid: row.grid,
     sortOrder: row.sortOrder,

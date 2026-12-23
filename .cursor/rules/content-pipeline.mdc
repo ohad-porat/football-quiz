@@ -22,7 +22,8 @@ Quiz data is owned locally. API-Football is a **build-time** hose only.
   - players: `display_name_curated` (also locks `pitch_name`)
   - formations: `formation_curated`
   - kits: `kit_curated` (rows listed in `scripts/content/import/curated-kits.ts` take that file's colors on every import; change them there, not in the DB)
-  - aliases: `source = curated` is never demoted by import
+  - aliases: `source = curated` is never demoted by import, except as below
+ - player names: players listed in `scripts/content/import/curated-names.ts` take that file's shown name, shirt name, and curated aliases on every import; change them there, not in the DB
 - Scripts live under `scripts/content/`, not in `src/app/`
 
 ## Destructive commands

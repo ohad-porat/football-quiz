@@ -8,6 +8,7 @@ import path from 'node:path';
 
 import { initEmptyContentDb, openContentDb } from './db';
 import { applyCuratedKits } from './import/curated-kits';
+import { applyCuratedNames } from './import/curated-names';
 import { CONTENT_DB_PATH } from './paths';
 import { validateContentDb } from './validate';
 
@@ -137,6 +138,24 @@ function main(): void {
 
     const corrected = validateContentDb(tmpDb);
     assert(corrected.ok, 'edited curated kit colors should reach an already curated DB');
+  });
+
+  withTempDb('football-quiz-validate-names', (tmpDb) => {
+    fs.copyFileSync(CONTENT_DB_PATH, tmpDb);
+    const db = openContentDb(tmpDb);
+    db.prepare(`UPDATE players SET pitch_name = 'Old' WHERE api_football_id = 22224`).run();
+    db.close();
+
+    const stale = validateContentDb(tmpDb);
+    assert(
+      stale.issues.some((issue) => issue.code === 'name-mismatch'),
+      'a name that differs from the names file should be reported',
+    );
+
+    const fixed = openContentDb(tmpDb);
+    applyCuratedNames(fixed);
+    fixed.close();
+    assert(validateContentDb(tmpDb).ok, 'applying the names file should pass validation');
   });
 
   console.log('validate smoke-test passed');
