@@ -19,8 +19,8 @@
 | Online | Offline only at first; **online leaderboards later**; no multiplayer / vs |
 | Language (v1) | English UI + English-oriented names; **i18n later** (Hebrew + RTL, then more) |
 | First game | **Guess the Lineup** only |
-| First data | **Premier League only**. Dev slice first: **15** Big Six games from **2024/25** (free tier). Full ~**2 finished seasons** later, including a Pro dump when we expand. |
-| Paid API | **Do not pay for MVP.** Later: ~1 month Pro for big multi-league historical dump, then cancel; free for occasional catch-up |
+| First data | **Premier League only**. Dev slice first: **15** Big Six games from **2024/25** (free tier). M7 probes coverage; M8 expands with that paid-month dump. |
+| Paid API | **Do not pay for MVP through M6.** M7–M8: one paid month, Mega if needed, then cancel; free for occasional catch-up |
 | Match discovery | Browse/search + **Random** over imported set; **Classics / featured** later |
 | Modes | **Timed** and **Unlimited** |
 | Hints | Tap empty pitch slot → reveal **first letter** of matchable name; **unlimited hints**, each **costs points** |
@@ -191,17 +191,37 @@ Each milestone should end with something you can run on **simulator** and, when 
 - End screen place line only when in top 10.
 - **Test:** force a few scores; order and place line correct; survives app restart.
 
-### M7 — Polish for store-ready Lineup MVP
+### M7 — Coverage probe
+- One paid API month. Probe every accessible league-season for the Big Five, Championship, Eredivisie, Belgian Pro League, Primeira Liga, and Ligat Ha'al, including older history.
+- Record seasons, lineup coverage, formation/grid coverage, and whether a match has a full 11+11.
+- Recent seasons may support a full catalog. Older seasons do not need every fixture. A few complete big-club matches are enough, such as Manchester United vs Arsenal from 2003/04 if that lineup exists.
+- The probe report decides what M8 imports. Do not assume 30–40 full seasons.
+- Last: plan later expansions from the probe, including cups, extra leagues, and seasons that were out of reach.
+- **Test:** the report lists usable seasons, a short older-match shortlist, coverage gaps, and the later expansion plan.
+
+### M8 — Expand database
+- Import the recent complete matches and the older shortlist from the M7 probe.
+- Add league and season filters for the larger catalog.
+- Add a season kit book per club, clash checks, and review only the flagged matches. Colors only need to make sense for the club and not clash; exact match-day kits are not required.
+- Keep hand fixes (names, aliases, formations, kits, and lineup starters, positions, and shirt numbers) in repo files that every import applies, so they survive a re-import or a database rebuild.
+- Measure shipped DB size. Update snapshot checks with the larger DB: expected counts, clubs, seasons, and spot-check fixtures.
+- **Test:** re-import stays idempotent; validation passes; kits stay distinct; picker can filter by league and season.
+
+### M9 — UI redesign
+- Apply the later visual design across the Lineup flow. Details wait for that design.
+- **Test:** the redesigned screens still run the M2–M6 flow on simulator.
+
+### M10 — Polish for store-ready Lineup MVP
 - Empty/error states, keyboard UX, basic accessibility, app icon/splash, English copy pass.
 - Content version shown in settings (for support).
 - Release checklist: Play + App Store assets, privacy text (offline, no accounts).
 - **Test:** release-candidate APK/IPA; full playtest on physical Android; iOS Simulator + device if available.
 
-### M8 — Public release
+### M11 — Public release
 - Submit Google Play + App Store.
 - Tag content + app version together.
 
-**MVP done when:** public Lineup quiz, PL (~2 seasons), offline, personal bests, both stores.
+**MVP done when:** public Lineup quiz, M8 catalog, offline, personal bests, both stores.
 
 ---
 
@@ -212,10 +232,8 @@ Track expansions as separate releases. Order below is suggested, not rigid.
 Progress ticks for this roadmap live in [`CHECKLIST.md`](CHECKLIST.md).
 
 ### Content & Lineup expansions
-- **Pro month dump:** deep PL history + top-5 leagues + UCL + Europa/UEFA Cup (as far as lineups allow).
-- League / competition picker for Guess the Lineup.
-- Championship, other 2nd tiers where lineup coverage is solid.
-- **Ligat Ha'al** (validate lineup coverage per season before promising).
+- UCL + Europa/UEFA Cup, as far as lineups allow.
+- Other 2nd tiers where lineup coverage is solid.
 - Free-tier periodic updates for leagues you already track.
 - **Classics / featured** match flag + short curated list (hand and/or heuristics).
 - Richer aliases (known one-names, common misspellings) without accepting slang nicknames by default.
@@ -255,6 +273,7 @@ Working title only — rename before shipping.
 - Content schema migrations + versioning.
 - Import dry-run / diff reports before applying.
 - When the shipped DB grows, update snapshot checks with it: `scripts/content/import/slice.ts`, `validate.ts`, `validate-smoke.ts`, `query-smoke.ts`, and any PLAN test wording that still assumes the 15-match 2024/25 Big Six slice. Keep the scripts; change expected counts, clubs, seasons, and spot-check fixtures. The app reads live counts.
+- Before a full-season import, add the season kit book and clash checks from M8.
 - When older seasons first introduce a real five-player line (`5-3-2`, `5-4-1`, `3-5-2`, or similar), open that match on the simulator and check the pitch: the line of 5 spans the width, narrower rows stay centered, and names remain readable.
 - Matcher regression fixtures from real mis-guesses.
 - CI: unit tests + typecheck. Import smoke added in M1.3.
@@ -302,8 +321,8 @@ Profiles in `eas.json`:
 
 | Release | Ships |
 |---|---|
-| **MVP** | Lineup + PL (~2 seasons) + personal bests + both stores |
-| **Content++** | More seasons/leagues via Pro dump; competition filters |
+| **MVP** | Lineup + M8 catalog + personal bests + both stores |
+| **Content++** | Cups and extra leagues after the M8 dump |
 | **Crest** | Guess the Crest + continent filters |
 | **Geography** | Map quiz + continent maps |
 | **Career path** | Guess the player by club career (name TBD) |

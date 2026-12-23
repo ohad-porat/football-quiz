@@ -111,14 +111,40 @@ Broken into reviewable tickets (each = branch + PR):
 - [ ] End screen place line only when in top 10.
 - [ ] **Test:** force a few scores; order and place line correct; survives app restart.
 
-### M7 — Polish for store-ready Lineup MVP
+### M7 — Coverage probe
+
+- [ ] One paid API month. Probe every accessible league-season for the Big Five, Championship, Eredivisie, Belgian Pro League, Primeira Liga, and Ligat Ha'al, including older history.
+- [ ] Record seasons, lineup coverage, formation/grid coverage, and whether a match has a full 11+11.
+- [ ] Older seasons do not need every fixture. Shortlist complete big-club matches, such as Manchester United vs Arsenal from 2003/04 if that lineup exists.
+- [ ] Write the probe report. It decides what M8 imports. Do not assume 30–40 full seasons.
+- [ ] Last: plan later expansions from the probe, including cups, extra leagues, and seasons that were out of reach.
+- [ ] **Test:** the report lists usable seasons, a short older-match shortlist, coverage gaps, and the later expansion plan.
+
+### M8 — Expand database
+
+- [ ] Import the recent complete matches and the older shortlist from the M7 probe.
+- [ ] Add league and season filters for the larger catalog.
+- [ ] Store each club’s home, away, and third kit colors per season. They only need to make sense for the club and not clash; exact match-day kits are not required.
+- [ ] After import, paint each match from that kit book, then keep API colors only as a hint.
+- [ ] Flag matches whose two sides are the same or too close, and review only those matches.
+- [ ] Keep reviewed match kits behind `kit_curated` so a re-import cannot restore a clash.
+- [ ] Keep hand fixes (names, aliases, formations, kits, and lineup starters, positions, and shirt numbers) in repo files that every import applies, so they survive a re-import or a database rebuild.
+- [ ] Measure shipped DB size. Update snapshot checks with the larger DB: expected counts, clubs, seasons, and spot-check fixtures.
+- [ ] **Test:** re-import stays idempotent; validation fails a shipped clash; kits stay distinct; picker can filter by league and season.
+
+### M9 — UI redesign
+
+- [ ] Apply the later visual design across the Lineup flow. Details wait for that design.
+- [ ] **Test:** the redesigned screens still run the M2–M6 flow on simulator.
+
+### M10 — Polish for store-ready Lineup MVP
 
 - [ ] Empty/error states, keyboard UX, basic accessibility, app icon/splash, English copy pass.
 - [ ] Content version shown in settings (for support).
 - [ ] Release checklist: Play + App Store assets, privacy text (offline, no accounts).
 - [ ] **Test:** release-candidate APK/IPA; full playtest on physical Android; iOS Simulator + device if available.
 
-### M8 — Public release
+### M11 — Public release
 
 - [ ] Submit Google Play + App Store.
 - [ ] Tag content + app version together.
@@ -131,10 +157,8 @@ Track expansions as separate releases. Order below is suggested, not rigid.
 
 ### Content & Lineup expansions
 
-- [ ] **Pro month dump:** deep PL history + top-5 leagues + UCL + Europa/UEFA Cup (as far as lineups allow).
-- [ ] League / competition picker for Guess the Lineup.
-- [ ] Championship, other 2nd tiers where lineup coverage is solid.
-- [ ] **Ligat Ha'al** (validate lineup coverage per season before promising).
+- [ ] UCL + Europa/UEFA Cup, as far as lineups allow.
+- [ ] Other 2nd tiers where lineup coverage is solid.
 - [ ] Free-tier periodic updates for leagues you already track.
 - [ ] **Classics / featured** match flag + short curated list (hand and/or heuristics).
 - [ ] Richer aliases (known one-names, common misspellings) without accepting slang nicknames by default.
