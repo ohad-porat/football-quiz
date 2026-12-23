@@ -172,7 +172,7 @@ Each milestone should end with something you can run on **simulator** and, when 
 - Render both formations / 22 blank slots on one vertical pitch (home at the bottom, away at the top).
 - Reveal names control for layout QA, visible on the M3 match screen.
 - Paint all 11 markers with that side’s match kit colors; keepers use the same kit as the rest of the team. Fall back to cream when a primary is missing.
-- Later: shirt markers and slightly larger pitch names.
+- Draw each player as a shirt in the kit colors, with larger pitch names; names with a space or hyphen may take two lines.
 - **Test:** several matches look correct on phone-sized screens; reveal shows all 22 names; kits are distinct, including a white kit and a close color pair.
 
 ### M4 — Guessing + name matcher

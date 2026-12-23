@@ -88,9 +88,9 @@ Broken into reviewable tickets (each = branch + PR):
 
 #### M3.4 — Shirt markers + larger names
 
-- [ ] Replace pitch dots with shirt icons that keep the M3.3 kit fill and border.
-- [ ] Make revealed pitch names a bit larger, still one line and inside the pitch.
-- [ ] **Test:** shirts and names stay readable on phone-sized screens, including a white kit and a close color pair.
+- [x] Replace pitch dots with shirt icons that keep the M3.3 kit fill and border.
+- [x] Make revealed pitch names a bit larger and inside the pitch; names with a space or hyphen may take two lines.
+- [x] **Test:** shirts and names stay readable on phone-sized screens, including a white kit and a close color pair.
 
 ### M4 — Guessing + name matcher
 
