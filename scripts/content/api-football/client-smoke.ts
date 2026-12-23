@@ -380,7 +380,8 @@ async function main(): Promise<void> {
     await client.getFixtures({ league: 39, season: 2023 });
     assert(sleeps.length === 0, 'no throttle before first response');
     await client.getFixtures({ league: 39, season: 2023 });
-    assert(sleeps.length === 1 && sleeps[0] === 1234, 'throttled before second call');
+    // Compared as a string: TypeScript keeps `sleeps.length` narrowed to 0 from the assert above.
+    assert(sleeps.join() === '1234', 'throttled before second call');
   }
 
   // --- remaining 0: wait out the minute window before the next call ---

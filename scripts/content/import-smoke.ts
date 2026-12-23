@@ -129,7 +129,7 @@ function gabriel(dbPath: string): { pitch: string; display: string; curated: str
         `SELECT alias FROM player_aliases
          WHERE player_id = ? AND source = 'curated' ORDER BY alias`,
       )
-      .all(player.id) as Array<{ alias: string }>;
+      .all(player.id) as { alias: string }[];
     return {
       pitch: player.pitch_name,
       display: player.display_name,

@@ -274,7 +274,7 @@ Working title only — rename before shipping.
 - Before a full-season import, add the season kit book and clash checks from M8.
 - When older seasons first introduce a real five-player line (`5-3-2`, `5-4-1`, `3-5-2`, or similar), open that match on the simulator and check the pitch: the line of 5 spans the width, narrower rows stay centered, and names remain readable.
 - Matcher regression fixtures from real mis-guesses.
-- CI: unit tests + typecheck. Import smoke added in M1.3.
+- CI: lint and typecheck, unit tests, integration tests. A new test goes in the unit job if it needs no database, otherwise the integration job.
 - Optional Maestro/Detox smoke later.
 
 ---

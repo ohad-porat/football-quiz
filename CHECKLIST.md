@@ -218,5 +218,5 @@ Working title only — rename before shipping.
 - [ ] When the shipped DB grows, update snapshot checks with it: `scripts/content/import/slice.ts`, `validate.ts`, `validate-smoke.ts`, `query-smoke.ts`, and any PLAN test wording that still assumes the 15-match 2024/25 Big Six slice. Keep the scripts; change expected counts, clubs, seasons, and spot-check fixtures. The app reads live counts.
 - [ ] When older seasons first introduce a real five-player line (`5-3-2`, `5-4-1`, `3-5-2`, or similar), open that match on the simulator and check the pitch: the line of 5 spans the width, narrower rows stay centered, and names remain readable.
 - [ ] Matcher regression fixtures from real mis-guesses.
-- [x] CI: unit tests + typecheck. Import smoke added in M1.3.
+- [x] CI: lint and typecheck, unit tests, integration tests.
 - [ ] Optional Maestro/Detox smoke later.

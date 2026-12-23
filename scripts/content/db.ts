@@ -16,9 +16,9 @@ export function openContentDb(dbPath: string = CONTENT_DB_PATH): ContentDb {
 }
 
 function migratePlayersPitchName(db: ContentDb): void {
-  const columns = db.prepare(`PRAGMA table_info(players)`).all() as Array<{
+  const columns = db.prepare(`PRAGMA table_info(players)`).all() as {
     name: string;
-  }>;
+  }[];
   if (columns.some((column) => column.name === 'pitch_name')) {
     return;
   }
@@ -27,9 +27,9 @@ function migratePlayersPitchName(db: ContentDb): void {
 }
 
 function migrateLineupKitColors(db: ContentDb): void {
-  const columns = db.prepare(`PRAGMA table_info(match_team_lineups)`).all() as Array<{
+  const columns = db.prepare(`PRAGMA table_info(match_team_lineups)`).all() as {
     name: string;
-  }>;
+  }[];
   const names = new Set(columns.map((column) => column.name));
   for (const column of ['player_primary', 'player_border', 'gk_primary', 'gk_border']) {
     if (!names.has(column)) {
@@ -39,9 +39,9 @@ function migrateLineupKitColors(db: ContentDb): void {
 }
 
 function migrateLineupKitCurated(db: ContentDb): void {
-  const columns = db.prepare(`PRAGMA table_info(match_team_lineups)`).all() as Array<{
+  const columns = db.prepare(`PRAGMA table_info(match_team_lineups)`).all() as {
     name: string;
-  }>;
+  }[];
   if (columns.some((column) => column.name === 'kit_curated')) {
     return;
   }

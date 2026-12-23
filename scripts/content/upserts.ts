@@ -384,12 +384,12 @@ export function upsertMatchTeamLineup(
 export function replaceMatchLineupPlayers(
   db: ContentDb,
   matchTeamLineupId: number,
-  players: Array<{
+  players: {
     playerId: number;
     shirtNumber?: number | null;
     grid?: string | null;
     sortOrder: number;
-  }>,
+  }[],
 ): void {
   const insert = db.prepare(
     `INSERT INTO match_lineup_players (

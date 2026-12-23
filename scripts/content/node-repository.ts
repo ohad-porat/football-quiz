@@ -29,7 +29,7 @@ export function countMatches(db: Database.Database): number {
 }
 
 export function listSeasons(db: Database.Database): Season[] {
-  return (db.prepare(LIST_SEASONS_SQL).all() as Array<{ year: number }>).map(mapSeason);
+  return (db.prepare(LIST_SEASONS_SQL).all() as { year: number }[]).map(mapSeason);
 }
 
 export function listMatches(
