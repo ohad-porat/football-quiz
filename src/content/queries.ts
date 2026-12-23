@@ -39,23 +39,29 @@ ${MATCH_SELECT}
 WHERE m.id = ?
 `;
 
+/** "v", "vs", or "vs." typed between two teams. */
+const VERSUS = /^(v|vs)\.?$/;
+
 export function listMatchesQuery(filters: MatchListFilters = {}): {
   sql: string;
   params: (string | number)[];
 } {
   const clauses: string[] = [];
   const params: (string | number)[] = [];
-  const teamQuery = filters.teamQuery?.trim() ?? '';
+  const words = (filters.teamQuery ?? '')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word !== '' && !VERSUS.test(word));
 
   if (filters.seasonYear !== undefined) {
     clauses.push('s.year = ?');
     params.push(filters.seasonYear);
   }
 
-  if (teamQuery.length > 0) {
+  // Every word must appear in one of the two team names.
+  for (const word of words) {
     clauses.push('(lower(home.name) LIKE ? OR lower(away.name) LIKE ?)');
-    const like = `%${teamQuery.toLowerCase()}%`;
-    params.push(like, like);
+    params.push(`%${word}%`, `%${word}%`);
   }
 
   const where = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';

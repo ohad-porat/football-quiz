@@ -136,6 +136,7 @@ Broken into reviewable tickets (each = branch + PR):
 
 - [ ] Import the recent complete matches and the older shortlist from the M7 probe.
 - [ ] Add league and season filters for the larger catalog.
+- [ ] Re-check match search with more clubs: each word can match either team, so `man city` would also return Manchester United vs Leicester City.
 - [ ] Store each club’s home, away, and third kit colors per season. They only need to make sense for the club and not clash; exact match-day kits are not required.
 - [ ] After import, paint each match from that kit book, then keep API colors only as a hint.
 - [ ] Flag matches whose two sides are the same or too close, and review only those matches.

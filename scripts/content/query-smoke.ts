@@ -35,6 +35,23 @@ try {
     'Arsenal query returns only Arsenal matches',
   );
 
+  const expectSearch = (teamQuery: string, count: number) => {
+    const found = listMatches(db, { teamQuery }).length;
+    assert(found === count, `"${teamQuery}" should find ${count} matches, found ${found}`);
+  };
+
+  // Each word can match either team.
+  expectSearch('liverpool man', 4);
+  expectSearch('man city', 5);
+  expectSearch('chelsea liverpool', 2);
+  // "v" and "vs" between the teams are ignored.
+  expectSearch('liverpool v', 6);
+  expectSearch('Liverpool  VS', 6);
+  expectSearch('man city vs liverpool', 2);
+  expectSearch('liverpool vs. chelsea', 2);
+  expectSearch('vs', 15);
+  expectSearch('arsenal liverpool', 0);
+
   const season = listMatches(db, { seasonYear: 2024 });
   assert(season.length === 15, 'season 2024 returns the current slice');
 
