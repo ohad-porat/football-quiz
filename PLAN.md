@@ -284,20 +284,20 @@ Working title only — rename before shipping.
 | Need | Approach |
 |---|---|
 | Daily UI work | Android emulator + iOS Simulator on Mac |
-| Offline / away from desk | EAS preview (or local) **APK** installed on phone |
+| Offline / away from desk | **APK** from the **Android APK** GitHub Action, installed on phone |
 | Secrets | `.env` / EAS secrets for API-Football key — gitignored |
 | Quality | TypeScript strict, unit tests for matcher + scoring |
 | Stores | EAS Submit when releasing |
 
 ### Android installable APK (offline / car testing)
 
-Do **not** rely on Expo Go for away-from-desk testing. Use an EAS **preview** APK:
+Do **not** rely on Expo Go for away-from-desk testing. Build a test APK on GitHub:
 
-1. One-time: create an Expo account, then from the repo run `npx eas-cli login` and `npx eas-cli build:configure` if prompted ( `eas.json` is already present).
-2. Build: `npm run build:android:apk`  
-   (same as `eas build --platform android --profile preview` — produces an **APK**.)
-3. When the build finishes, download the APK from the Expo dashboard / build URL and install on your phone (may need “install unknown apps” allowed for the browser/file manager).
-4. Day-to-day iteration: `npm start` + Android emulator / iOS Simulator. Rebuild APK when you need a standalone binary again.
+1. Open **Actions → Android APK → Run workflow** and pick the branch to test (or run `gh workflow run android-apk.yml --ref <branch>`).
+2. When the run finishes, download `football-quiz.apk` from its page (you must be signed in to GitHub; kept 14 days) and install it (may need “install unknown apps” allowed for the browser/file manager).
+3. Day-to-day iteration: `npm start` + Android emulator / iOS Simulator. Rebuild the APK when you need a standalone binary again.
+
+These APKs are signed with the debug key and are for testing only. EAS can still build one (`npm run build:android:apk`), but it has a different signing key, so uninstall the app before switching between the two.
 
 Profiles in `eas.json`:
 - `preview` → internal **APK** (phone testing)

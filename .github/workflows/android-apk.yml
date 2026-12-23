@@ -1,0 +1,58 @@
+name: Android APK
+
+# A release APK to install by hand on an Android phone for testing. The
+# JavaScript is bundled inside, so it needs no dev server. It is signed with
+# the debug key; store builds come from EAS.
+# Runs only by hand, on the branch you pick.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # The runner's disk is too small for the Gradle build: remove toolchains
+      # this job does not use (the Android SDK stays).
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /usr/share/swift /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install dependencies
+        run: npm ci
+      # The native project is generated here and never committed.
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+      # arm64-v8a covers current Android phones and keeps the build short.
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - name: Name the APK
+        run: mv android/app/build/outputs/apk/release/app-release.apk football-quiz.apk
+      - name: Keep the APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: football-quiz.apk
+          # One unzipped file, so a phone can install the download directly.
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
