@@ -29,9 +29,9 @@ try {
     .get() as { value: string };
   assert(version.value === '4', 'schema version is 4');
 
-  const lineupColumns = db.prepare(`PRAGMA table_info(match_team_lineups)`).all() as Array<{
+  const lineupColumns = db.prepare(`PRAGMA table_info(match_team_lineups)`).all() as {
     name: string;
-  }>;
+  }[];
   for (const column of [
     'player_primary',
     'player_border',

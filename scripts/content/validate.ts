@@ -40,14 +40,14 @@ const EXPECTED_LINEUPS = SLICE_MATCH_COUNT * 2;
 const EXPECTED_STARTERS = SLICE_MATCH_COUNT * 22;
 const ABBREVIATED_NAME = /^[A-Z]\.\s+/;
 
-const SPOT_CHECKS: Array<{
+const SPOT_CHECKS: {
   fixtureId: number;
   home: string;
   away: string;
   homeGoals: number;
   awayGoals: number;
   mustInclude: string[];
-}> = [
+}[] = [
   {
     fixtureId: 1208029,
     home: 'Chelsea',
@@ -146,7 +146,7 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
 
     const clubIds = db
       .prepare(`SELECT api_football_id FROM clubs`)
-      .all() as Array<{ api_football_id: number }>;
+      .all() as { api_football_id: number }[];
     for (const id of BIG_SIX_IDS) {
       if (!clubIds.some((club) => club.api_football_id === id)) {
         addIssue(issues, 'missing-club', `missing Big Six club api id ${id}`);
@@ -160,7 +160,7 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
          FROM matches m
          WHERE (SELECT COUNT(*) FROM match_team_lineups l WHERE l.match_id = m.id) != 2`,
       )
-      .all() as Array<{ fixture_id: number; sides: number }>;
+      .all() as { fixture_id: number; sides: number }[];
     for (const row of matchesMissingSides) {
       addIssue(
         issues,
@@ -178,7 +178,7 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
          JOIN matches m ON m.id = l.match_id
          JOIN clubs c ON c.id = l.club_id`,
       )
-      .all() as Array<{
+      .all() as {
       fixture_id: number;
       club: string;
       club_id: number;
@@ -186,7 +186,7 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
       away_club_id: number;
       formation: string | null;
       starters: number;
-    }>;
+    }[];
     for (const row of badLineups) {
       if (row.club_id !== row.home_club_id && row.club_id !== row.away_club_id) {
         addIssue(
@@ -220,7 +220,7 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
          JOIN matches m ON m.id = l.match_id
          JOIN clubs c ON c.id = l.club_id`,
       )
-      .all() as Array<{
+      .all() as {
       fixture_id: number;
       club: string;
       club_api_id: number;
@@ -229,7 +229,7 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
       gk_primary: string | null;
       gk_border: string | null;
       kit_curated: number;
-    }>;
+    }[];
     const curatedByKey = new Map(
       CURATED_KITS.map((kit) => [`${kit.fixtureId}:${kit.clubApiId}`, kit]),
     );
@@ -292,7 +292,7 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
            WHERE l.match_id = m.id AND l.club_id = m.away_club_id
          )`,
       )
-      .all() as Array<{ fixture_id: number }>;
+      .all() as { fixture_id: number }[];
     for (const row of matchesMissingClubSides) {
       addIssue(
         issues,
@@ -303,19 +303,19 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
 
     const unfinished = db
       .prepare(`SELECT api_football_id FROM matches WHERE status IS NULL OR status != 'FT'`)
-      .all() as Array<{ api_football_id: number }>;
+      .all() as { api_football_id: number }[];
     for (const row of unfinished) {
       addIssue(issues, 'match-status', `fixture ${row.api_football_id} is not FT`);
     }
 
     const players = db
       .prepare(`SELECT id, display_name, pitch_name, firstname FROM players`)
-      .all() as Array<{
+      .all() as {
       id: number;
       display_name: string;
       pitch_name: string;
       firstname: string | null;
-    }>;
+    }[];
     const aliasStmt = db.prepare(
       `SELECT alias FROM player_aliases WHERE player_id = ?`,
     );
@@ -342,7 +342,7 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
         );
       }
       const aliases = new Set(
-        (aliasStmt.all(player.id) as Array<{ alias: string }>).map((row) => row.alias),
+        (aliasStmt.all(player.id) as { alias: string }[]).map((row) => row.alias),
       );
       for (const required of aliasesForDisplayName(player.display_name)) {
         if (!aliases.has(required)) {
@@ -367,7 +367,7 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
         | { id: number; display_name: string; pitch_name: string; display_name_curated: number }
         | undefined;
       const actual = player
-        ? (curatedAliases.all(player.id) as Array<{ alias: string }>).map((row) => row.alias)
+        ? (curatedAliases.all(player.id) as { alias: string }[]).map((row) => row.alias)
         : [];
       const expected = new Set([entry.displayName, entry.pitchName, ...entry.extraNames]);
       if (
@@ -474,7 +474,7 @@ function spotCheckMatch(
        JOIN players p ON p.id = lp.player_id
        WHERE m.api_football_id = ?`,
     )
-    .all(expected.fixtureId) as Array<{ display_name: string }>;
+    .all(expected.fixtureId) as { display_name: string }[];
   if (names.length !== 22) {
     details.push(`expected 22 starters, got ${names.length}`);
   }

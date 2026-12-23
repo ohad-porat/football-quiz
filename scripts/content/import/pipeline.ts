@@ -68,7 +68,7 @@ async function enrichImportedPlayerNames(
 
   const imported = db
     .prepare(`SELECT api_football_id FROM players`)
-    .all() as Array<{ api_football_id: number }>;
+    .all() as { api_football_id: number }[];
 
   for (const row of imported) {
     const lineupName = lineupNames.get(row.api_football_id);

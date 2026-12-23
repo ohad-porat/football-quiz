@@ -254,7 +254,7 @@ export class ApiFootballClient {
   }
 
   async getPlayerProfile(playerId: number): Promise<ApiFootballPlayerProfile | null> {
-    const envelope = await this.request<Array<{ player: ApiFootballPlayerProfile }>>(
+    const envelope = await this.request<{ player: ApiFootballPlayerProfile }[]>(
       '/players/profiles',
       { player: playerId },
     );

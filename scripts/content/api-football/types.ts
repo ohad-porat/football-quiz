@@ -86,8 +86,8 @@ export type ApiFootballLineup = {
     } | null;
   };
   formation: string | null;
-  startXI: Array<{ player: ApiFootballLineupPlayer }>;
-  substitutes: Array<{ player: ApiFootballLineupPlayer }>;
+  startXI: { player: ApiFootballLineupPlayer }[];
+  substitutes: { player: ApiFootballLineupPlayer }[];
 };
 
 export type ApiFootballFixture = {
