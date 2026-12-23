@@ -36,9 +36,17 @@ export type LineupPlayer = {
   sortOrder: number;
 };
 
+export type KitColors = {
+  playerPrimary: string | null;
+  playerBorder: string | null;
+  gkPrimary: string | null;
+  gkBorder: string | null;
+};
+
 export type TeamLineup = {
   clubName: string;
   formation: string | null;
+  kits: KitColors;
   players: LineupPlayer[];
 };
 
@@ -57,6 +65,10 @@ export type LineupSideRow = {
   clubId: number;
   clubName: string;
   formation: string | null;
+  playerPrimary: string | null;
+  playerBorder: string | null;
+  gkPrimary: string | null;
+  gkBorder: string | null;
 };
 
 export type LineupPlayerRow = {

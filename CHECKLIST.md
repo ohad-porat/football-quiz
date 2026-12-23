@@ -80,11 +80,17 @@ Broken into reviewable tickets (each = branch + PR):
 
 #### M3.3 — Match kit colors
 
-- [ ] Store each side’s match kit colors from the lineup import: outfield and goalkeeper primary, number, and border.
-- [ ] Paint pitch markers with those kit colors, using keeper colors for keepers.
-- [ ] Fall back to the current cream markers when a side has no usable kit colors.
-- [ ] Re-import and ship `assets/content.sqlite`.
-- [ ] **Test:** several matches show distinct kits, including a white kit and a close color pair; names stay readable on reveal.
+- [x] Store each side’s match kit colors from the lineup import: outfield and goalkeeper primary and border.
+- [x] Paint all 11 markers with that side’s outfield kit colors, including the keeper.
+- [x] If a side’s outfield primary is missing, cream that whole side. If a border is missing, outline with the primary.
+- [x] Re-import and ship `assets/content.sqlite`.
+- [x] **Test:** several matches show distinct kits, including a white kit and a close color pair; names stay readable on reveal.
+
+#### M3.4 — Shirt markers + larger names
+
+- [ ] Replace pitch dots with shirt icons that keep the M3.3 kit fill and border.
+- [ ] Make revealed pitch names a bit larger, still one line and inside the pitch.
+- [ ] **Test:** shirts and names stay readable on phone-sized screens, including a white kit and a close color pair.
 
 ### M4 — Guessing + name matcher
 

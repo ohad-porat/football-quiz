@@ -91,7 +91,13 @@ export default function MatchScreen() {
                 <Text style={styles.sideLabel}>
                   {lineups.away.clubName} · {lineups.away.formation ?? 'unknown formation'}
                 </Text>
-                <PitchView home={placed.home} away={placed.away} revealed={revealed} />
+                <PitchView
+                  home={placed.home}
+                  away={placed.away}
+                  homeKits={lineups.home.kits}
+                  awayKits={lineups.away.kits}
+                  revealed={revealed}
+                />
                 <Text style={styles.sideLabel}>
                   {lineups.home.clubName} · {lineups.home.formation ?? 'unknown formation'}
                 </Text>

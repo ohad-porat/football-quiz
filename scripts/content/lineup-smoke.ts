@@ -7,6 +7,7 @@ import { openContentDb } from './db';
 import { parseFormationLines } from '../../src/lineup/formation';
 import { parseGrid } from '../../src/lineup/parse-grid';
 import { placeMatchLineups } from '../../src/lineup/place';
+import { markerPaintForSlot } from '../../src/lineup/kit-paint';
 import { pitchLabelsForMatch } from '../../src/lineup/pitch-label';
 import { getMatchLineups, listMatches } from './node-repository';
 
@@ -19,6 +20,49 @@ function assert(condition: unknown, message: string): asserts condition {
 const db = openContentDb(CONTENT_DB_PATH);
 
 try {
+  const kits = {
+    playerPrimary: 'd00027',
+    playerBorder: 'ffffff',
+    gkPrimary: 'e9ff43',
+    gkBorder: null,
+  };
+
+  const outfield = markerPaintForSlot(2, kits);
+  assert(outfield.fill === '#d00027', 'outfield fill uses player primary');
+  assert(outfield.border === '#ffffff', 'outfield border uses player border');
+
+  const keeper = markerPaintForSlot(1, kits);
+  assert(keeper.fill === '#d00027', 'keeper fill uses the team kit primary');
+  assert(keeper.border === '#ffffff', 'keeper border uses the team kit border');
+
+  const missingPrimary = markerPaintForSlot(2, {
+    playerPrimary: null,
+    playerBorder: 'ffffff',
+    gkPrimary: 'e9ff43',
+    gkBorder: '000000',
+  });
+  assert(missingPrimary.fill === '#F2F0E4', 'missing outfield primary uses cream');
+  assert(missingPrimary.border === '#10231A', 'missing outfield primary uses ink border');
+
+  const missingKeeperKit = markerPaintForSlot(1, {
+    playerPrimary: null,
+    playerBorder: 'ffffff',
+    gkPrimary: 'e9ff43',
+    gkBorder: '000000',
+  });
+  assert(missingKeeperKit.fill === '#F2F0E4', 'missing team kit primary creams the keeper too');
+
+  const keeperIgnoresGkKit = markerPaintForSlot(1, {
+    playerPrimary: 'd00027',
+    playerBorder: 'ffffff',
+    gkPrimary: null,
+    gkBorder: '000000',
+  });
+  assert(
+    keeperIgnoresGkKit.fill === '#d00027',
+    'missing keeper kit still paints the keeper with the team kit',
+  );
+
   const matches = listMatches(db);
   assert(matches.length === 15, 'slice still has 15 matches');
 
@@ -48,6 +92,45 @@ try {
       first.away.players.every((player) => player.pitchName.trim().length > 0),
     'match 1 pitch names present',
   );
+  assert(
+    Boolean(first.home.kits.playerPrimary && first.away.kits.playerPrimary),
+    'match 1 outfield primaries present',
+  );
+  assert(
+    first.home.kits.playerPrimary !== first.away.kits.playerPrimary,
+    'Chelsea and City outfield primaries differ',
+  );
+  assert(
+    Boolean(first.home.kits.gkPrimary && first.away.kits.gkPrimary),
+    'match 1 keeper primaries present',
+  );
+
+  const unitedLiverpool = getMatchLineups(db, 2);
+  assert(unitedLiverpool !== null, 'match 2 lineups exist');
+  assert(unitedLiverpool.home.clubName === 'Manchester United', 'match 2 home is Manchester United');
+  assert(unitedLiverpool.away.clubName === 'Liverpool', 'match 2 away is Liverpool');
+  assert(
+    unitedLiverpool.home.kits.playerPrimary === 'da291c',
+    'United wore red at home vs Liverpool',
+  );
+  assert(
+    unitedLiverpool.away.kits.playerPrimary === 'f7f4ea',
+    'Liverpool wore the cream third kit at Old Trafford',
+  );
+  assert(
+    unitedLiverpool.away.kits.gkPrimary === '22a34a',
+    'Liverpool keeper wore green at Old Trafford',
+  );
+
+  const spursArsenal = getMatchLineups(db, 3);
+  assert(spursArsenal !== null, 'match 3 lineups exist');
+  assert(spursArsenal.home.kits.playerPrimary === 'ffffff', 'Spurs wore white vs Arsenal');
+  assert(
+    spursArsenal.away.kits.playerPrimary === '111111',
+    'Arsenal wore black at Tottenham',
+  );
+  assert(spursArsenal.home.kits.gkPrimary === 'f5d000', 'Spurs keeper wore yellow vs Arsenal');
+  assert(spursArsenal.away.kits.gkPrimary === 'e85aad', 'Arsenal keeper wore pink at Tottenham');
 
   const labels = pitchLabelsForMatch([
     { playerId: 1, displayName: 'Thierry Henry', pitchName: 'Henry' },

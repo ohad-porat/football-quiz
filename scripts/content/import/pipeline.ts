@@ -17,6 +17,8 @@ import {
   upsertPlayer,
   upsertSeason,
 } from '../upserts';
+import { applyCuratedKits } from './curated-kits';
+import { kitColorsFromApi } from './kit-colors';
 import { resolveImportedPlayer } from './names';
 import { SLICE_MATCH_COUNT, SLICE_SEASON, selectBigSixSlice } from './slice';
 
@@ -104,10 +106,15 @@ function upsertLineupSide(
     );
   }
 
+  const kits = kitColorsFromApi(lineup.team.colors);
   const lineupId = upsertMatchTeamLineup(db, {
     matchId,
     clubId,
     formation: lineup.formation,
+    playerPrimary: kits.playerPrimary,
+    playerBorder: kits.playerBorder,
+    gkPrimary: kits.gkPrimary,
+    gkBorder: kits.gkBorder,
   });
 
   const players = lineup.startXI.map((entry, index) => {
@@ -219,6 +226,7 @@ export async function importBigSixSlice(
       slice,
       lineupNames,
     );
+    applyCuratedKits(db);
 
     db.prepare(
       `INSERT INTO content_meta (key, value) VALUES (@key, @value)

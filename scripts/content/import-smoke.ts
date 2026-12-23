@@ -8,6 +8,10 @@ import path from 'node:path';
 
 import type { ApiFootballFixture, ApiFootballLineup } from './api-football/types';
 import { initEmptyContentDb, openContentDb } from './db';
+import {
+  kitColorsFromApi,
+  normalizeKitHex,
+} from './import/kit-colors';
 import { aliasesForDisplayName, resolveImportedPlayer } from './import/names';
 import { importBigSixSlice } from './import/pipeline';
 import { BIG_SIX_IDS, selectBigSixSlice } from './import/slice';
@@ -80,7 +84,23 @@ function startXI(teamId: number): ApiFootballLineup['startXI'] {
 
 function lineupsFor(fixtureRow: ApiFootballFixture): ApiFootballLineup[] {
   return [fixtureRow.teams.home, fixtureRow.teams.away].map((team) => ({
-    team: { id: team.id, name: team.name, logo: null },
+    team: {
+      id: team.id,
+      name: team.name,
+      logo: null,
+      colors: {
+        player: {
+          primary: team.id === 47 ? '#ffffff' : '034694',
+          number: '000000',
+          border: team.id === 47 ? null : '034694',
+        },
+        goalkeeper: {
+          primary: 'e9ff43',
+          number: '000000',
+          border: 'nope',
+        },
+      },
+    },
     formation: '4-3-3',
     startXI: startXI(team.id),
     substitutes: [],
@@ -110,6 +130,20 @@ async function main(): Promise<void> {
     aliasesForDisplayName('Son Heung-Min').includes('Son'),
     'family-name-first alias',
   );
+
+  assert(normalizeKitHex('#D00027') === 'd00027', 'hash hex becomes lowercase');
+  assert(normalizeKitHex('fff') === 'ffffff', '3-digit hex expands');
+  assert(normalizeKitHex('nope') === null, 'invalid hex is missing');
+  assert(normalizeKitHex(null) === null, 'null hex is missing');
+
+  const kits = kitColorsFromApi({
+    player: { primary: '034694', number: 'ffffff', border: '034694' },
+    goalkeeper: { primary: 'e9ff43', number: '000000', border: null },
+  });
+  assert(kits.playerPrimary === '034694', 'player primary stored');
+  assert(kits.playerBorder === '034694', 'player border stored');
+  assert(kits.gkPrimary === 'e9ff43', 'keeper primary stored');
+  assert(kits.gkBorder === null, 'missing keeper border stays null');
 
   const saka = resolveImportedPlayer('B. Saka', {
     name: 'B. Saka',
@@ -243,6 +277,27 @@ async function main(): Promise<void> {
       'import stores full display name',
     );
 
+    const kitsDb = openContentDb(tmpDb);
+    const spurs = kitsDb
+      .prepare(
+        `SELECT l.player_primary, l.player_border, l.gk_primary, l.gk_border
+         FROM match_team_lineups l
+         JOIN clubs c ON c.id = l.club_id
+         WHERE c.api_football_id = 47
+         LIMIT 1`,
+      )
+      .get() as {
+      player_primary: string | null;
+      player_border: string | null;
+      gk_primary: string | null;
+      gk_border: string | null;
+    };
+    kitsDb.close();
+    assert(spurs.player_primary === 'ffffff', 'import stores hash-free player primary');
+    assert(spurs.player_border === null, 'missing player border stored as null');
+    assert(spurs.gk_primary === 'e9ff43', 'import stores keeper primary');
+    assert(spurs.gk_border === null, 'invalid keeper border stored as null');
+
     const db = openContentDb(tmpDb);
     const arsenal = db
       .prepare(`SELECT id FROM clubs WHERE api_football_id = 42`)
@@ -292,6 +347,41 @@ async function main(): Promise<void> {
     assert(playerAfter.display_name === 'Curated Name', 'curated player name preserved');
     assert(playerAfter.pitch_name === 'Curated', 'curated player pitch name preserved');
     assert(formationAfter.formation === '3-5-2', 'curated formation preserved');
+
+    const kitDb = openContentDb(tmpDb);
+    kitDb
+      .prepare(
+        `UPDATE match_team_lineups
+         SET kit_curated = 1, player_primary = 'f7f4ea', player_border = 'c8102e',
+             gk_primary = '22a34a', gk_border = '22a34a'
+         WHERE id = ?`,
+      )
+      .run(lineup.id);
+    kitDb.close();
+
+    await importBigSixSlice({
+      client,
+      dbPath: tmpDb,
+      matchCount: 6,
+    });
+
+    const kitAfterDb = openContentDb(tmpDb);
+    const kitsAfter = kitAfterDb
+      .prepare(
+        `SELECT player_primary, player_border, gk_primary, gk_border, kit_curated
+         FROM match_team_lineups WHERE id = ?`,
+      )
+      .get(lineup.id) as {
+      player_primary: string | null;
+      player_border: string | null;
+      gk_primary: string | null;
+      gk_border: string | null;
+      kit_curated: number;
+    };
+    kitAfterDb.close();
+    assert(kitsAfter.kit_curated === 1, 'kit curated flag survives re-import');
+    assert(kitsAfter.player_primary === 'f7f4ea', 'curated kit primary survives re-import');
+    assert(kitsAfter.gk_primary === '22a34a', 'curated keeper primary survives re-import');
 
     console.log('import smoke-test passed');
   } finally {

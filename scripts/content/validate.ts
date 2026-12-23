@@ -1,4 +1,5 @@
 import { openContentDb, type ContentDb } from './db';
+import { CURATED_KITS } from './import/curated-kits';
 import { aliasesForDisplayName } from './import/names';
 import { BIG_SIX_IDS, SLICE_MATCH_COUNT, SLICE_SEASON } from './import/slice';
 import { CONTENT_DB_PATH } from './paths';
@@ -205,6 +206,74 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
           issues,
           'missing-formation',
           `fixture ${row.fixture_id} ${row.club} is missing a formation`,
+        );
+      }
+    }
+
+    const HEX = /^[0-9a-f]{6}$/;
+    const kitRows = db
+      .prepare(
+        `SELECT m.api_football_id AS fixture_id, c.name AS club, c.api_football_id AS club_api_id,
+                l.player_primary, l.player_border, l.gk_primary, l.gk_border, l.kit_curated
+         FROM match_team_lineups l
+         JOIN matches m ON m.id = l.match_id
+         JOIN clubs c ON c.id = l.club_id`,
+      )
+      .all() as Array<{
+      fixture_id: number;
+      club: string;
+      club_api_id: number;
+      player_primary: string | null;
+      player_border: string | null;
+      gk_primary: string | null;
+      gk_border: string | null;
+      kit_curated: number;
+    }>;
+    const curatedByKey = new Map(
+      CURATED_KITS.map((kit) => [`${kit.fixtureId}:${kit.clubApiId}`, kit]),
+    );
+    for (const row of kitRows) {
+      for (const [field, value] of [
+        ['player_primary', row.player_primary],
+        ['player_border', row.player_border],
+        ['gk_primary', row.gk_primary],
+        ['gk_border', row.gk_border],
+      ] as const) {
+        if (value !== null && !HEX.test(value)) {
+          addIssue(
+            issues,
+            'kit-hex',
+            `fixture ${row.fixture_id} ${row.club} ${field} is not 6-digit hex`,
+          );
+        }
+      }
+
+      const curated = curatedByKey.get(`${row.fixture_id}:${row.club_api_id}`);
+      if (!curated) {
+        addIssue(
+          issues,
+          'kit-uncurated',
+          `fixture ${row.fixture_id} ${row.club} has no curated kit`,
+        );
+        continue;
+      }
+      if (row.kit_curated !== 1) {
+        addIssue(
+          issues,
+          'kit-uncurated',
+          `fixture ${row.fixture_id} ${row.club} kit is not marked curated`,
+        );
+      }
+      if (
+        row.player_primary !== curated.playerPrimary ||
+        row.player_border !== curated.playerBorder ||
+        row.gk_primary !== curated.gkPrimary ||
+        row.gk_border !== curated.gkBorder
+      ) {
+        addIssue(
+          issues,
+          'kit-mismatch',
+          `fixture ${row.fixture_id} ${row.club} kit colors do not match the curated match kits`,
         );
       }
     }

@@ -72,6 +72,18 @@ export type ApiFootballLineup = {
     id: number;
     name: string;
     logo: string | null;
+    colors?: {
+      player?: {
+        primary?: string | null;
+        number?: string | null;
+        border?: string | null;
+      } | null;
+      goalkeeper?: {
+        primary?: string | null;
+        number?: string | null;
+        border?: string | null;
+      } | null;
+    } | null;
   };
   formation: string | null;
   startXI: Array<{ player: ApiFootballLineupPlayer }>;

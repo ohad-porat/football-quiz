@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { initEmptyContentDb, openContentDb } from './db';
+import { applyCuratedKits } from './import/curated-kits';
 import { CONTENT_DB_PATH } from './paths';
 import { validateContentDb } from './validate';
 
@@ -121,6 +122,21 @@ function main(): void {
       missingSon.issues.some((issue) => issue.code === 'missing-alias'),
       'missing matchable surname alias should be reported',
     );
+  });
+
+  withTempDb('football-quiz-validate-kit-correction', (tmpDb) => {
+    fs.copyFileSync(CONTENT_DB_PATH, tmpDb);
+    const db = openContentDb(tmpDb);
+    // A row curated with an older CURATED_KITS color.
+    db.prepare(
+      `UPDATE match_team_lineups SET player_primary = '123456'
+       WHERE id = (SELECT id FROM match_team_lineups WHERE kit_curated = 1 LIMIT 1)`,
+    ).run();
+    applyCuratedKits(db);
+    db.close();
+
+    const corrected = validateContentDb(tmpDb);
+    assert(corrected.ok, 'edited curated kit colors should reach an already curated DB');
   });
 
   console.log('validate smoke-test passed');

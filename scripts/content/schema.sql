@@ -84,8 +84,14 @@ CREATE TABLE IF NOT EXISTS match_team_lineups (
   match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
   club_id INTEGER NOT NULL REFERENCES clubs(id),
   formation TEXT,
+  player_primary TEXT,
+  player_border TEXT,
+  gk_primary TEXT,
+  gk_border TEXT,
   -- When 1, import must not overwrite formation
   formation_curated INTEGER NOT NULL DEFAULT 0 CHECK (formation_curated IN (0, 1)),
+  -- When 1, import must not overwrite kit colors
+  kit_curated INTEGER NOT NULL DEFAULT 0 CHECK (kit_curated IN (0, 1)),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   UNIQUE (match_id, club_id)
