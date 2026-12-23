@@ -3,12 +3,8 @@ name: Android APK
 # A release APK to install by hand on an Android phone for testing. The
 # JavaScript is bundled inside, so it needs no dev server. It is signed with
 # the debug key; store builds come from EAS.
-# Run by hand on the branch to test. It also runs on pull requests that change
-# this file, to check the workflow itself.
+# Runs only by hand, on the branch you pick.
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
 concurrency:
