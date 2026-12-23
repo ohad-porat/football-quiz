@@ -55,7 +55,7 @@ export function PitchView({ home, away, homeKits, awayKits, revealed }: Props) {
 const styles = StyleSheet.create({
   pitch: {
     width: '100%',
-    aspectRatio: 0.68,
+    aspectRatio: 0.65,
     backgroundColor: colors.pitchMid,
     borderWidth: 2,
     borderColor: colors.cream,

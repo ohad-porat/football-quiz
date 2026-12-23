@@ -44,3 +44,12 @@ export function pitchLabelsForMatch(
 
   return labels;
 }
+
+/** Names with a break point wrap; a single word shrinks so it never splits mid-word. */
+export function pitchLabelLayout(label: string): {
+  lines: 1 | 2;
+  shrinkToFit: boolean;
+} {
+  const breakable = /[ -]/.test(label.trim());
+  return { lines: breakable ? 2 : 1, shrinkToFit: !breakable };
+}

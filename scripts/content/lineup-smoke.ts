@@ -8,7 +8,7 @@ import { parseFormationLines } from '../../src/lineup/formation';
 import { parseGrid } from '../../src/lineup/parse-grid';
 import { placeMatchLineups } from '../../src/lineup/place';
 import { markerPaintForSlot } from '../../src/lineup/kit-paint';
-import { pitchLabelsForMatch } from '../../src/lineup/pitch-label';
+import { pitchLabelLayout, pitchLabelsForMatch } from '../../src/lineup/pitch-label';
 import { getMatchLineups, listMatches } from './node-repository';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -140,6 +140,13 @@ try {
   assert(labels.get(1) === 'T. Henry', 'collision uses first initial');
   assert(labels.get(2) === 'C. Henry', 'second collision uses first initial');
   assert(labels.get(3) === 'Saka', 'unique surname stays short');
+
+  const hyphenated = pitchLabelLayout('Alexander-Arnold');
+  assert(hyphenated.lines === 2 && !hyphenated.shrinkToFit, 'hyphenated name wraps');
+  const spaced = pitchLabelLayout('Mac Allister');
+  assert(spaced.lines === 2 && !spaced.shrinkToFit, 'spaced name wraps');
+  const single = pitchLabelLayout('Gravenberch');
+  assert(single.lines === 1 && single.shrinkToFit, 'single word shrinks on one line');
 
   assert(getMatchLineups(db, 9999) === null, 'missing match returns null');
 

@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Shirt } from '@/components/Shirt';
+import { pitchLabelLayout } from '@/lineup/pitch-label';
 import { X_INSET } from '@/lineup/place';
 import type { PlacedSlot } from '@/lineup/types';
 import { colors } from '@/theme/colors';
@@ -15,6 +17,8 @@ type Props = {
 };
 
 export function PitchSlot({ slot, label, revealed, fill, border }: Props) {
+  const { lines, shrinkToFit } = pitchLabelLayout(label);
+
   return (
     <View
       style={[
@@ -25,12 +29,12 @@ export function PitchSlot({ slot, label, revealed, fill, border }: Props) {
         },
       ]}
     >
-      <View style={[styles.marker, { backgroundColor: fill, borderColor: border }]} />
+      <Shirt fill={fill} border={border} />
       {revealed ? (
         <Text
-          adjustsFontSizeToFit
+          adjustsFontSizeToFit={shrinkToFit}
           minimumFontScale={0.55}
-          numberOfLines={1}
+          numberOfLines={lines}
           style={styles.name}
         >
           {label}
@@ -45,23 +49,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: `${LABEL_WIDTH_PCT}%`,
     marginLeft: `${-LABEL_WIDTH_PCT / 2}%`,
-    marginTop: -10,
+    marginTop: -12,
     alignItems: 'center',
   },
-  marker: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: colors.cream,
-    borderWidth: 1,
-    borderColor: colors.ink,
-  },
   name: {
-    marginTop: 2,
     width: '100%',
     fontFamily: 'DMSans_500Medium',
-    fontSize: 9,
-    lineHeight: 11,
+    fontSize: 11,
+    lineHeight: 12,
     color: colors.cream,
     textAlign: 'center',
   },
