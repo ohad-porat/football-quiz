@@ -32,6 +32,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "eacaad84-fab2-4c83-ac2c-4584e8136181"
+      }
+    },
+    "owner": "ohadp23"
   }
 }

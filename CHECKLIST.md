@@ -106,9 +106,9 @@ Broken into reviewable tickets (each = branch + PR):
 
 #### M4.2 — Guess input
 
-- [ ] Single input under the pitch; correct guesses fill slots; progress X/22.
-- [ ] The input and pitch stay usable with the keyboard open.
-- [ ] **Test:** play one match on emulator; intentional typos/accents behave as designed.
+- [x] Single input under the pitch; correct guesses fill slots; progress X/22.
+- [x] The input and pitch stay usable with the keyboard open.
+- [x] **Test:** play one match on emulator; intentional typos/accents behave as designed.
 
 ### M5 — Modes, timer, scoring, hints, give up
 

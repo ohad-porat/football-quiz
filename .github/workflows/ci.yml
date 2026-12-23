@@ -36,6 +36,8 @@ jobs:
         run: npm ci
       - name: Guess matcher
         run: npm run content:matcher-smoke
+      - name: Guess input
+        run: npm run content:guess-smoke
       - name: Lineup rules
         run: npm run content:lineup-smoke
       - name: Random picker

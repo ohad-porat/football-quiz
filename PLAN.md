@@ -309,7 +309,7 @@ Profiles in `eas.json`:
 ## 9. Open tweaks (decide during implementation, not blockers)
 
 - Exact points per player / hint / time-bonus curve.
-- Ambiguous surname UX (toast: “Be more specific”).
+- Ambiguous surname UX: decided in M4.2 (“Be more specific” above the input).
 - Whether Give up in timed mode still writes a run (recommend: yes, as incomplete/low score or separate flag — pick in M5/M6).
 ---
 
