@@ -1,0 +1,124 @@
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { colors } from '@/theme/colors';
+
+type Props = {
+  value: string;
+  onChangeText: (text: string) => void;
+  onSubmit: () => void;
+  message: string | null;
+  found: number;
+  total: number;
+};
+
+export function GuessBar({ value, onChangeText, onSubmit, message, found, total }: Props) {
+  const complete = total > 0 && found === total;
+  const blank = !value.trim();
+
+  return (
+    <View style={styles.bar}>
+      <Text numberOfLines={1} style={styles.message}>
+        {message}
+      </Text>
+      <View style={styles.row}>
+        {complete ? (
+          <Text style={[styles.field, styles.complete]}>All {total} found</Text>
+        ) : (
+          <>
+            <TextInput
+              accessibilityLabel="Player name"
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect={false}
+              onChangeText={onChangeText}
+              onSubmitEditing={onSubmit}
+              placeholder="Name a player"
+              placeholderTextColor={colors.muted}
+              returnKeyType="go"
+              spellCheck={false}
+              style={[styles.field, styles.input]}
+              submitBehavior="submit"
+              value={value}
+            />
+            <Pressable
+              accessibilityRole="button"
+              disabled={blank}
+              onPress={onSubmit}
+              style={({ pressed }) => [
+                styles.guess,
+                pressed && styles.guessPressed,
+                blank && styles.guessDisabled,
+              ]}
+            >
+              <Text style={styles.guessLabel}>Guess</Text>
+            </Pressable>
+          </>
+        )}
+        <Text style={styles.count}>
+          {found}/{total}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 12,
+    gap: 6,
+    borderTopWidth: 1,
+    borderTopColor: colors.pitchLight,
+    backgroundColor: colors.pitchDeep,
+  },
+  message: {
+    minHeight: 18,
+    fontFamily: 'DMSans_500Medium',
+    fontSize: 14,
+    color: colors.accent,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  field: {
+    flex: 1,
+    fontSize: 18,
+    color: colors.cream,
+  },
+  input: {
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontFamily: 'DMSans_500Medium',
+  },
+  guess: {
+    alignSelf: 'stretch',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    backgroundColor: colors.accent,
+  },
+  guessPressed: {
+    opacity: 0.8,
+  },
+  guessDisabled: {
+    opacity: 0.4,
+  },
+  guessLabel: {
+    fontFamily: 'DMSans_700Bold',
+    fontSize: 16,
+    color: colors.ink,
+  },
+  complete: {
+    paddingVertical: 10,
+    fontFamily: 'DMSans_700Bold',
+  },
+  count: {
+    fontFamily: 'BebasNeue_400Regular',
+    fontSize: 28,
+    color: colors.cream,
+  },
+});

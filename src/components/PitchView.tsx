@@ -12,10 +12,11 @@ type Props = {
   away: PlacedSlot[];
   homeKits: KitColors;
   awayKits: KitColors;
-  revealed: boolean;
+  revealAll: boolean;
+  foundIds: ReadonlySet<number>;
 };
 
-export function PitchView({ home, away, homeKits, awayKits, revealed }: Props) {
+export function PitchView({ home, away, homeKits, awayKits, revealAll, foundIds }: Props) {
   const labels = pitchLabelsForMatch([...away, ...home]);
 
   return (
@@ -29,7 +30,7 @@ export function PitchView({ home, away, homeKits, awayKits, revealed }: Props) {
             key={`${slot.playerId}-${slot.sortOrder}`}
             slot={slot}
             label={labels.get(slot.playerId) ?? slot.pitchName}
-            revealed={revealed}
+            revealed={revealAll || foundIds.has(slot.playerId)}
             fill={paint.fill}
             border={paint.border}
           />
@@ -42,7 +43,7 @@ export function PitchView({ home, away, homeKits, awayKits, revealed }: Props) {
             key={`${slot.playerId}-${slot.sortOrder}`}
             slot={slot}
             label={labels.get(slot.playerId) ?? slot.pitchName}
-            revealed={revealed}
+            revealed={revealAll || foundIds.has(slot.playerId)}
             fill={paint.fill}
             border={paint.border}
           />
