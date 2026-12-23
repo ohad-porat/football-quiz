@@ -226,7 +226,7 @@ try {
   const cityHold = getMatchLineups(db, 11);
   assert(cityHold !== null, 'match 11 lineups exist');
   const cityHoldPlaced = placeMatchLineups(cityHold);
-  const holding = cityHoldPlaced.home.find((slot) => slot.displayName === 'Nicolás González');
+  const holding = cityHoldPlaced.home.find((slot) => slot.displayName === 'Nico González');
   assert(
     holding !== undefined && Math.abs(holding.x - 0.5) < 0.001,
     'one-player holding row is centered',

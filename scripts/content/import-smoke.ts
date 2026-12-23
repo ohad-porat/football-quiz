@@ -8,6 +8,7 @@ import path from 'node:path';
 
 import type { ApiFootballFixture, ApiFootballLineup } from './api-football/types';
 import { initEmptyContentDb, openContentDb } from './db';
+import { applyCuratedNames } from './import/curated-names';
 import {
   kitColorsFromApi,
   normalizeKitHex,
@@ -73,7 +74,8 @@ function fixture(
 function startXI(teamId: number): ApiFootballLineup['startXI'] {
   return Array.from({ length: 11 }, (_, i) => ({
     player: {
-      id: teamId * 100 + i + 1,
+      // One Arsenal player carries an ID listed in the names file.
+      id: teamId === 42 && i === 1 ? 22224 : teamId * 100 + i + 1,
       name: i === 0 ? 'Jorginho' : `P. Player${teamId}${i}`,
       number: i + 1,
       pos: i === 0 ? 'G' : 'M',
@@ -114,6 +116,38 @@ function count(dbPath: string, table: string): number {
   } finally {
     db.close();
   }
+}
+
+function gabriel(dbPath: string): { pitch: string; display: string; curated: string } {
+  const db = openContentDb(dbPath);
+  try {
+    const player = db
+      .prepare(`SELECT id, display_name, pitch_name FROM players WHERE api_football_id = 22224`)
+      .get() as { id: number; display_name: string; pitch_name: string };
+    const aliases = db
+      .prepare(
+        `SELECT alias FROM player_aliases
+         WHERE player_id = ? AND source = 'curated' ORDER BY alias`,
+      )
+      .all(player.id) as Array<{ alias: string }>;
+    return {
+      pitch: player.pitch_name,
+      display: player.display_name,
+      curated: aliases.map((row) => row.alias).join('|'),
+    };
+  } finally {
+    db.close();
+  }
+}
+
+function assertGabriel(dbPath: string, when: string): void {
+  const player = gabriel(dbPath);
+  assert(player.pitch === 'Gabriel', `${when}: listed shirt name`);
+  assert(player.display === 'Gabriel Magalhães', `${when}: listed shown name`);
+  assert(
+    player.curated === 'Gabriel|Gabriel Magalhães|Magalhães',
+    `${when}: listed curated aliases, got ${player.curated}`,
+  );
 }
 
 async function main(): Promise<void> {
@@ -257,6 +291,8 @@ async function main(): Promise<void> {
       matchCount: 6,
     });
 
+    assertGabriel(tmpDb, 'first import');
+
     const matches1 = count(tmpDb, 'matches');
     const clubs1 = count(tmpDb, 'clubs');
     const players1 = count(tmpDb, 'players');
@@ -323,6 +359,7 @@ async function main(): Promise<void> {
       matchCount: 6,
     });
 
+    assertGabriel(tmpDb, 're-import');
     assert(count(tmpDb, 'matches') === matches1, 're-import match count');
     assert(count(tmpDb, 'clubs') === clubs1, 're-import club count');
     assert(count(tmpDb, 'players') === players1, 're-import player count');
@@ -382,6 +419,18 @@ async function main(): Promise<void> {
     assert(kitsAfter.kit_curated === 1, 'kit curated flag survives re-import');
     assert(kitsAfter.player_primary === 'f7f4ea', 'curated kit primary survives re-import');
     assert(kitsAfter.gk_primary === '22a34a', 'curated keeper primary survives re-import');
+
+    const nameDb = openContentDb(tmpDb);
+    nameDb.prepare(`UPDATE players SET pitch_name = 'Old' WHERE api_football_id = 22224`).run();
+    nameDb
+      .prepare(
+        `INSERT INTO player_aliases (player_id, alias, source, created_at)
+         SELECT id, 'Stale', 'curated', 'x' FROM players WHERE api_football_id = 22224`,
+      )
+      .run();
+    applyCuratedNames(nameDb);
+    nameDb.close();
+    assertGabriel(tmpDb, 'edited file');
 
     console.log('import smoke-test passed');
   } finally {

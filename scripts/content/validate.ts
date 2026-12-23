@@ -1,5 +1,6 @@
 import { openContentDb, type ContentDb } from './db';
 import { CURATED_KITS } from './import/curated-kits';
+import { CURATED_NAMES } from './import/curated-names';
 import { aliasesForDisplayName } from './import/names';
 import { BIG_SIX_IDS, SLICE_MATCH_COUNT, SLICE_SEASON } from './import/slice';
 import { CONTENT_DB_PATH } from './paths';
@@ -351,6 +352,33 @@ export function validateContentDb(dbPath: string = CONTENT_DB_PATH): ValidationR
             `${player.display_name} is missing match alias "${required}"`,
           );
         }
+      }
+    }
+
+    const namedPlayer = db.prepare(
+      `SELECT id, display_name, pitch_name, display_name_curated
+       FROM players WHERE api_football_id = ?`,
+    );
+    const curatedAliases = db.prepare(
+      `SELECT alias FROM player_aliases WHERE player_id = ? AND source = 'curated'`,
+    );
+    for (const entry of CURATED_NAMES) {
+      const player = namedPlayer.get(entry.playerApiId) as
+        | { id: number; display_name: string; pitch_name: string; display_name_curated: number }
+        | undefined;
+      const actual = player
+        ? (curatedAliases.all(player.id) as Array<{ alias: string }>).map((row) => row.alias)
+        : [];
+      const expected = new Set([entry.displayName, entry.pitchName, ...entry.extraNames]);
+      if (
+        !player ||
+        player.display_name !== entry.displayName ||
+        player.pitch_name !== entry.pitchName ||
+        player.display_name_curated !== 1 ||
+        actual.length !== expected.size ||
+        !actual.every((alias) => expected.has(alias))
+      ) {
+        addIssue(issues, 'name-mismatch', `${entry.displayName} does not match the names file`);
       }
     }
 

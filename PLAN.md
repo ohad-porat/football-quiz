@@ -100,15 +100,13 @@
 8. Personal bests screen: Timed top 10 / Unlimited top 10 (overall), each row shows match + score (+ time if useful).
 
 ### Name matching (v1 rules)
-Accept:
-- Full name, surname-only where unambiguous in that match’s 22.
-- Missing accents / case / minor typos (fuzzy threshold — tune with fixtures).
-- Mononyms used as the known name (Ronaldinho, Kaká).
+Accept the shirt name, the full shown name, and extra names from `scripts/content/import/curated-names.ts`.
 
-Reject:
-- Nicknames like “R9” unless we later add an explicit alias (out of scope for auto-import).
-
-Implementation sketch: normalize (NFKD, strip diacritics) → exact alias/canonical → surname match within match roster → light fuzzy (e.g. Levenshtein) with conservative threshold → if two players collide, require more specificity.
+- A first name alone counts only when the player goes by it.
+- Part of a surname does not count unless listed.
+- Capitals, accents, spaces, hyphens, apostrophes, and periods are ignored.
+- Typos by name length: none up to 4 letters, 1 for 5–7, 2 for 8 or more. An exact match wins.
+- A guess that fits two players fills neither and asks for more detail.
 
 ### Scoring (initial, tunable)
 - +N per newly correct player.
@@ -313,8 +311,6 @@ Profiles in `eas.json`:
 - Exact points per player / hint / time-bonus curve.
 - Ambiguous surname UX (toast: “Be more specific”).
 - Whether Give up in timed mode still writes a run (recommend: yes, as incomplete/low score or separate flag — pick in M5/M6).
-- Minimum fuzzy distance vs false positives (data-driven from tests).
-
 ---
 
 ## Quick reference — release train

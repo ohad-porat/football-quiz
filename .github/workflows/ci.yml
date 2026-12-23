@@ -25,6 +25,8 @@ jobs:
         run: npm run content:random-smoke
       - name: Lineup placement smoke
         run: npm run content:lineup-smoke
+      - name: Guess matcher smoke
+        run: npm run content:matcher-smoke
       - name: WAL replace smoke
         run: npm run content:wal-replace-smoke
       - name: Content DB smoke

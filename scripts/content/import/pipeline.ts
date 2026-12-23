@@ -18,6 +18,7 @@ import {
   upsertSeason,
 } from '../upserts';
 import { applyCuratedKits } from './curated-kits';
+import { applyCuratedNames } from './curated-names';
 import { kitColorsFromApi } from './kit-colors';
 import { resolveImportedPlayer } from './names';
 import { SLICE_MATCH_COUNT, SLICE_SEASON, selectBigSixSlice } from './slice';
@@ -227,6 +228,7 @@ export async function importBigSixSlice(
       lineupNames,
     );
     applyCuratedKits(db);
+    applyCuratedNames(db);
 
     db.prepare(
       `INSERT INTO content_meta (key, value) VALUES (@key, @value)

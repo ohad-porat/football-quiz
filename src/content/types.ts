@@ -31,6 +31,7 @@ export type LineupPlayer = {
   playerId: number;
   displayName: string;
   pitchName: string;
+  acceptedNames: string[];
   shirtNumber: number | null;
   grid: string | null;
   sortOrder: number;
@@ -76,6 +77,7 @@ export type LineupPlayerRow = {
   playerId: number;
   displayName: string;
   pitchName: string;
+  curatedNames: string | null;
   shirtNumber: number | null;
   grid: string | null;
   sortOrder: number;

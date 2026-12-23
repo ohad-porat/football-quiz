@@ -98,11 +98,11 @@ Broken into reviewable tickets (each = branch + PR):
 
 #### M4.1 — Name matcher + accepted names
 
-- [ ] Match a guess against a match’s 22 players, ignoring capitals, accents, spaces, and hyphens: found, already found, be more specific, or not found.
-- [ ] Allow typos by name length: none up to 4 letters, 1 for 5–7, 2 for 8 or more. An exact match wins over a typo match.
-- [ ] Add a hand-checked names file for the current players. A first name alone counts only when the player goes by it.
-- [ ] Update and ship `assets/content.sqlite` with the corrected names.
-- [ ] **Test:** unit tests in CI cover surname, accents, typo, mononym, ambiguous surname, and first name alone; re-import keeps the names file; reveal shows corrected names.
+- [x] Match a guess against a match’s 22 players, ignoring capitals, accents, spaces, and hyphens: found, already found, be more specific, or not found.
+- [x] Allow typos by name length: none up to 4 letters, 1 for 5–7, 2 for 8 or more. An exact match wins over a typo match.
+- [x] Add a hand-checked names file for the current players. A first name alone counts only when the player goes by it.
+- [x] Update and ship `assets/content.sqlite` with the corrected names.
+- [x] **Test:** unit tests in CI cover surname, accents, typo, mononym, ambiguous surname, and first name alone; re-import keeps the names file; reveal shows corrected names.
 
 #### M4.2 — Guess input
 
