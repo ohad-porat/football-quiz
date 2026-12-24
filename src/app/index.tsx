@@ -20,7 +20,7 @@ export default function HomeScreen() {
           accessibilityRole="button"
           style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
           onPress={() => {
-            router.push('/lineup');
+            router.push('/lineup/mode');
           }}
         >
           <Text style={styles.ctaLabel}>Guess the Lineup</Text>
