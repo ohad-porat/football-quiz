@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -18,8 +18,10 @@ import { PitchView } from '@/components/PitchView';
 import { formatMatchDate, formatSeasonLabel } from '@/content/format';
 import { getMatch, getMatchLineups } from '@/content/repository';
 import type { MatchLineups, MatchSummary } from '@/content/types';
+import { parseGameMode } from '@/lineup/game-mode';
 import { isComplete, submitGuess } from '@/lineup/guess-session';
 import { placeMatchLineups } from '@/lineup/place';
+import { formatElapsed, nowMs, roundScore } from '@/lineup/score';
 import { scrollTargetFor } from '@/lineup/scroll-to-slot';
 import type { PlacedMatch } from '@/lineup/types';
 import { colors } from '@/theme/colors';
@@ -42,7 +44,11 @@ const NOTHING_GUESSED = { foundIds: new Set<number>(), input: '', message: null 
 
 export default function MatchScreen() {
   const db = useSQLiteContext();
-  const { matchId } = useLocalSearchParams<{ matchId: string }>();
+  const { matchId, mode: modeParam } = useLocalSearchParams<{
+    matchId: string;
+    mode?: string;
+  }>();
+  const mode = parseGameMode(modeParam);
   const parsedId = Number(Array.isArray(matchId) ? matchId[0] : matchId);
   const validId = Number.isInteger(parsedId) ? parsedId : null;
   const [loaded, setLoaded] = useState<LoadedMatch | null>(null);
@@ -50,6 +56,11 @@ export default function MatchScreen() {
   const revealed = validId !== null && revealedForId === validId;
   const [guessing, setGuessing] = useState<Guessing | null>(null);
   const session = guessing?.id === validId ? guessing : { id: validId, ...NOTHING_GUESSED };
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => nowMs());
+  const [endedAt, setEndedAt] = useState<number | null>(null);
+  const roundKey = `${validId ?? 'none'}:${mode ?? ''}`;
+  const [clockKey, setClockKey] = useState(roundKey);
   const scrollRef = useRef<ScrollViewInstance>(null);
   // Measurements for scrolling to a found player. A ref, so scrolling causes no re-renders.
   const layout = useRef({
@@ -70,12 +81,19 @@ export default function MatchScreen() {
     void Promise.all([getMatch(db, validId), getMatchLineups(db, validId)])
       .then(([match, lineups]) => {
         if (!cancelled) {
+          const placedLineups = lineups ? placeMatchLineups(lineups) : null;
           setLoaded({
             id: validId,
             match,
             lineups,
-            placed: lineups ? placeMatchLineups(lineups) : null,
+            placed: placedLineups,
           });
+          if (placedLineups) {
+            const stamp = nowMs();
+            setStartedAt(stamp);
+            setNow(stamp);
+            setEndedAt(null);
+          }
         }
       })
       .catch(() => {
@@ -94,6 +112,12 @@ export default function MatchScreen() {
     };
   }, [db, validId]);
 
+  if (clockKey !== roundKey) {
+    setClockKey(roundKey);
+    setStartedAt(null);
+    setEndedAt(null);
+  }
+
   const current = validId === null ? null : loaded?.id === validId ? loaded : undefined;
   const match = current === undefined ? undefined : current === null ? null : current.match;
   const lineups = current && current !== null ? current.lineups : null;
@@ -105,6 +129,17 @@ export default function MatchScreen() {
       : null;
 
   const players = lineups ? [...lineups.home.players, ...lineups.away.players] : [];
+  const clockReady = clockKey === roundKey;
+  const liveStartedAt = clockReady ? startedAt : null;
+  const liveEndedAt = clockReady ? endedAt : null;
+
+  useEffect(() => {
+    if (liveStartedAt === null || liveEndedAt !== null) {
+      return;
+    }
+    const timer = setInterval(() => setNow(nowMs()), 250);
+    return () => clearInterval(timer);
+  }, [liveStartedAt, liveEndedAt]);
 
   function scrollToPlayer(playerId: number) {
     const slot = placed
@@ -135,10 +170,28 @@ export default function MatchScreen() {
     });
     if (isComplete(outcome.foundIds, players)) {
       Keyboard.dismiss();
+      setEndedAt(nowMs());
     }
     if (outcome.scrollToId !== null) {
       scrollToPlayer(outcome.scrollToId);
     }
+  }
+
+  const elapsedMs =
+    liveStartedAt === null ? 0 : (liveEndedAt ?? now) - liveStartedAt;
+  const completed = isComplete(session.foundIds, players);
+  const roundScoreValue = mode
+    ? roundScore({
+        mode,
+        found: [...session.foundIds].map(() => ({ hinted: false })),
+        completed,
+        elapsedMs,
+      })
+    : 0;
+  const clock = mode === 'timed' ? formatElapsed(elapsedMs) : null;
+
+  if (!mode) {
+    return <Redirect href="/lineup/mode" />;
   }
 
   return (
@@ -231,10 +284,12 @@ export default function MatchScreen() {
         </ScrollView>
         {lineups && placed ? (
           <GuessBar
+            clock={clock}
             found={session.foundIds.size}
             message={session.message}
             onChangeText={(input) => setGuessing({ ...session, input })}
             onSubmit={handleSubmit}
+            score={mode === 'timed' ? roundScoreValue : null}
             total={players.length}
             value={session.input}
           />

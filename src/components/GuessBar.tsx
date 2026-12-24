@@ -9,9 +9,20 @@ type Props = {
   message: string | null;
   found: number;
   total: number;
+  score: number | null;
+  clock: string | null;
 };
 
-export function GuessBar({ value, onChangeText, onSubmit, message, found, total }: Props) {
+export function GuessBar({
+  value,
+  onChangeText,
+  onSubmit,
+  message,
+  found,
+  total,
+  score,
+  clock,
+}: Props) {
   const complete = total > 0 && found === total;
   const blank = !value.trim();
 
@@ -20,9 +31,19 @@ export function GuessBar({ value, onChangeText, onSubmit, message, found, total 
       <Text numberOfLines={1} style={styles.message}>
         {message}
       </Text>
+      {clock || score !== null ? (
+        <View style={styles.metaRow}>
+          {clock ? (
+            <Text style={[styles.clock, complete && styles.clockComplete]}>{clock}</Text>
+          ) : (
+            <View />
+          )}
+          {score !== null ? <Text style={styles.liveScore}>{score}</Text> : null}
+        </View>
+      ) : null}
       <View style={styles.row}>
         {complete ? (
-          <Text style={[styles.field, styles.complete]}>All {total} found</Text>
+          <Text style={[styles.field, styles.complete]}>Found all players</Text>
         ) : (
           <>
             <TextInput
@@ -65,9 +86,9 @@ export function GuessBar({ value, onChangeText, onSubmit, message, found, total 
 const styles = StyleSheet.create({
   bar: {
     paddingHorizontal: 24,
-    paddingTop: 8,
+    paddingTop: 4,
     paddingBottom: 12,
-    gap: 6,
+    gap: 4,
     borderTopWidth: 1,
     borderTopColor: colors.pitchLight,
     backgroundColor: colors.pitchDeep,
@@ -76,6 +97,24 @@ const styles = StyleSheet.create({
     minHeight: 18,
     fontFamily: 'DMSans_500Medium',
     fontSize: 14,
+    color: colors.accent,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  clock: {
+    fontFamily: 'DMSans_700Bold',
+    fontSize: 16,
+    color: colors.cream,
+  },
+  clockComplete: {
+    color: colors.accent,
+  },
+  liveScore: {
+    fontFamily: 'BebasNeue_400Regular',
+    fontSize: 28,
     color: colors.accent,
   },
   row: {

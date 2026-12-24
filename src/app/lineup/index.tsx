@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -17,10 +17,13 @@ import { hasActiveFilter, pickRandomMatch } from '@/content/random';
 import { randomPoolCaption } from '@/content/random-caption';
 import { countMatches, listMatches, listSeasons } from '@/content/repository';
 import type { MatchSummary, Season } from '@/content/types';
+import { parseGameMode } from '@/lineup/game-mode';
 import { colors } from '@/theme/colors';
 
 export default function LineupPickerScreen() {
   const db = useSQLiteContext();
+  const { mode: modeParam } = useLocalSearchParams<{ mode?: string }>();
+  const mode = parseGameMode(modeParam);
   const [teamQuery, setTeamQuery] = useState('');
   const [seasonYear, setSeasonYear] = useState<number | undefined>(undefined);
   const [seasons, setSeasons] = useState<Season[]>([]);
@@ -91,6 +94,10 @@ export default function LineupPickerScreen() {
     : 'Loading matches…';
 
   async function openRandom() {
+    if (!mode) {
+      return;
+    }
+
     try {
       const filtered = await listMatches(db, filters);
       const allImported = await listMatches(db);
@@ -101,11 +108,15 @@ export default function LineupPickerScreen() {
 
       router.push({
         pathname: '/lineup/[matchId]',
-        params: { matchId: String(picked.id) },
+        params: { matchId: String(picked.id), mode },
       });
     } catch {
       setError('Could not open quiz content.');
     }
+  }
+
+  if (!mode) {
+    return <Redirect href="/lineup/mode" />;
   }
 
   if (error) {
@@ -177,7 +188,7 @@ export default function LineupPickerScreen() {
             onPress={() =>
               router.push({
                 pathname: '/lineup/[matchId]',
-                params: { matchId: String(item.id) },
+                params: { matchId: String(item.id), mode },
               })
             }
           />

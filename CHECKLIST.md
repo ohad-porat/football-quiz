@@ -112,9 +112,27 @@ Broken into reviewable tickets (each = branch + PR):
 
 ### M5 — Modes, timer, scoring, hints, give up
 
-- [ ] Timed vs Unlimited.
-- [ ] Hint on slot tap (first letter) + point cost.
-- [ ] Give up → results screen (full lineups, misses, score).
+Broken into reviewable tickets (each = branch + PR):
+
+#### M5.1 — Modes, timer, scoring
+
+- [x] Mode pick before the match list.
+- [x] Timed clock and live score. Unlimited shows neither score nor clock.
+- [x] 22/22 ends guessing and shows `Found all players`. Timed keeps the final score and stopped clock above.
+- [x] **Test:** play both modes on the simulator; 22/22 shows the score.
+
+#### M5.2 — Hints
+
+- [ ] Select an empty shirt, then **Hint**. First letter of the shirt name.
+- [ ] Tapping a found shirt shows `14 Thierry Henry` and clears any empty-shirt selection.
+- [ ] Hinted finds award 50.
+- [ ] **Test:** hint a shirt, find that player, score 50 for him.
+
+#### M5.3 — Give up and the finished pitch
+
+- [ ] Give up, confirmed Back, backgrounding, and locking end the round.
+- [ ] Finished pitch shows all 22 names; misses look different.
+- [ ] Remove **Reveal names**.
 - [ ] **Test:** full round both modes on phone APK.
 
 ### M6 — Personal bests
