@@ -143,11 +143,11 @@ Broken into reviewable tickets (each = branch + PR):
 
 ### M7 — Coverage probe
 
-- [ ] One paid API month. Probe every accessible league-season for the Big Five, Championship, Eredivisie, Belgian Pro League, Primeira Liga, and Ligat Ha'al, including older history.
-- [ ] Record seasons, lineup coverage, formation/grid coverage, and whether a match has a full 11+11.
-- [ ] Older seasons do not need every fixture. Shortlist complete big-club matches, such as Manchester United vs Arsenal from 2003/04 if that lineup exists.
-- [ ] Write the probe report. It decides what M8 imports. Do not assume 30–40 full seasons.
-- [ ] Last: plan later expansions from the probe, including cups, extra leagues, and seasons that were out of reach.
+- [ ] One paid API month. Probe every accessible season, including older history, for the Big Five, Championship, Eredivisie, Belgian Pro League, Primeira Liga, Ligat Ha'al, Champions League, Europa League / UEFA Cup, Conference League, Cup Winners' Cup, World Cup, European Championship, Copa América, Africa Cup of Nations, and UEFA Nations League.
+- [ ] Record seasons, lineup coverage, formation/grid coverage, whether a match has a full 11+11, and how far back each competition goes.
+- [ ] Older seasons do not need every fixture. Shortlist complete notable matches, such as Manchester United vs Arsenal from 2003/04, or a World Cup or European Championship match, if that lineup exists.
+- [ ] Write the probe report. It decides what M8 imports. Do not assume 30–40 full seasons, and do not assume every probed tournament ships in M8.
+- [ ] Last: plan later expansions from the probe, including extra leagues, leftover tournament seasons, and anything that was out of reach.
 - [ ] **Test:** the report lists usable seasons, a short older-match shortlist, coverage gaps, and the later expansion plan.
 
 ### M8 — Expand database
@@ -188,7 +188,7 @@ Track expansions as separate releases. Order below is suggested, not rigid.
 
 ### Content & Lineup expansions
 
-- [ ] UCL + Europa/UEFA Cup, as far as lineups allow.
+- [ ] Import any M7-probed competition or older season that the M8 catalog left out, if later coverage or appetite supports it.
 - [ ] Other 2nd tiers where lineup coverage is solid.
 - [ ] Free-tier periodic updates for leagues you already track.
 - [ ] **Classics / featured** match flag + short curated list (hand and/or heuristics).

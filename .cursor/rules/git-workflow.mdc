@@ -44,7 +44,7 @@ MyFeature
 
 When the work is ready for review:
 
-1. Run a Bugbot review; report findings in chat only — do not post comments on GitHub
+1. Run a Bugbot review; report findings in chat only — do not post comments on GitHub. Skip Bugbot for documentation-only changes, including `PLAN.md`, `CHECKLIST.md`, specs, plans, and rule or docs PRs
 2. Stop. The user reviews the findings and decides what to fix
 3. After fixes (or a decision to ship as-is): tick the ticket checkboxes in `CHECKLIST.md`, then commit, push, open the PR
 4. Wait until CI is green

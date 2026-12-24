@@ -190,11 +190,14 @@ Each milestone should end with something you can run on **simulator** and, when 
 - **Test:** force a few scores; order and place line correct; survives app restart.
 
 ### M7 — Coverage probe
-- One paid API month. Probe every accessible league-season for the Big Five, Championship, Eredivisie, Belgian Pro League, Primeira Liga, and Ligat Ha'al, including older history.
-- Record seasons, lineup coverage, formation/grid coverage, and whether a match has a full 11+11.
-- Recent seasons may support a full catalog. Older seasons do not need every fixture. A few complete big-club matches are enough, such as Manchester United vs Arsenal from 2003/04 if that lineup exists.
-- The probe report decides what M8 imports. Do not assume 30–40 full seasons.
-- Last: plan later expansions from the probe, including cups, extra leagues, and seasons that were out of reach.
+- One paid API month. Probe every accessible season, including older history, for:
+  - Club leagues: Big Five, Championship, Eredivisie, Belgian Pro League, Primeira Liga, and Ligat Ha'al
+  - UEFA club cups: Champions League, Europa League / UEFA Cup, Conference League, and Cup Winners' Cup
+  - International tournaments: World Cup, European Championship, Copa América, Africa Cup of Nations, and UEFA Nations League
+- Record seasons, lineup coverage, formation/grid coverage, and whether a match has a full 11+11. Note how far back each competition actually goes.
+- Recent seasons may support a full catalog. Older seasons do not need every fixture. A few complete notable matches are enough, such as Manchester United vs Arsenal from 2003/04, or a World Cup or European Championship match, if that lineup exists.
+- The probe report decides what M8 imports. Do not assume 30–40 full seasons, and do not assume every probed tournament ships in M8.
+- Last: plan later expansions from the probe, including extra leagues, leftover tournament seasons, and anything that was out of reach.
 - **Test:** the report lists usable seasons, a short older-match shortlist, coverage gaps, and the later expansion plan.
 
 ### M8 — Expand database
@@ -230,7 +233,7 @@ Track expansions as separate releases. Order below is suggested, not rigid.
 Progress ticks for this roadmap live in [`CHECKLIST.md`](CHECKLIST.md).
 
 ### Content & Lineup expansions
-- UCL + Europa/UEFA Cup, as far as lineups allow.
+- Import any M7-probed competition or older season that the M8 catalog left out, if later coverage or appetite supports it.
 - Other 2nd tiers where lineup coverage is solid.
 - Free-tier periodic updates for leagues you already track.
 - **Classics / featured** match flag + short curated list (hand and/or heuristics).
