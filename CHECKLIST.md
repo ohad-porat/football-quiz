@@ -143,16 +143,15 @@ Broken into reviewable tickets (each = branch + PR):
 
 ### M7 — Coverage probe
 
-- [ ] One paid API month. Probe every accessible season, including older history, for the Big Five, Championship, Eredivisie, Belgian Pro League, Primeira Liga, Ligat Ha'al, Champions League, Europa League / UEFA Cup, Conference League, Cup Winners' Cup, World Cup, European Championship, Copa América, Africa Cup of Nations, and UEFA Nations League.
+- [ ] One paid API month. Probe every accessible season, including older history, for the 31 competitions on the `PLAN.md` priority list. Aim to cover all seasons of every listed competition.
 - [ ] Record seasons, lineup coverage, formation/grid coverage, whether a match has a full 11+11, and how far back each competition goes.
-- [ ] Older seasons do not need every fixture. Shortlist complete notable matches, such as Manchester United vs Arsenal from 2003/04, or a World Cup or European Championship match, if that lineup exists.
-- [ ] Write the probe report. It decides what M8 imports. Do not assume 30–40 full seasons, and do not assume every probed tournament ships in M8.
-- [ ] Last: plan later expansions from the probe, including extra leagues, leftover tournament seasons, and anything that was out of reach.
-- [ ] **Test:** the report lists usable seasons, a short older-match shortlist, coverage gaps, and the later expansion plan.
+- [ ] Write the probe report. It lists usable matches for M8. If coverage, quota, or shipped DB size forces a cut, keep higher-priority items from the `PLAN.md` list.
+- [ ] Last: plan later expansions from the probe, including leftover seasons, incomplete matches, and anything that was out of reach.
+- [ ] **Test:** the report lists usable seasons and matches, coverage gaps, any cuts by priority, and the later expansion plan.
 
 ### M8 — Expand database
 
-- [ ] Import the recent complete matches and the older shortlist from the M7 probe.
+- [ ] Import every usable match from the M7 probe, all seasons, in the `PLAN.md` priority order. A usable match has a full 11+11. If the full dump cannot ship, cut from the bottom of that list.
 - [ ] Add league and season filters for the larger catalog.
 - [ ] Re-check match search with more clubs: each word can match either team, so `man city` would also return Manchester United vs Leicester City.
 - [ ] Store each club’s home, away, and third kit colors per season. They only need to make sense for the club and not clash; exact match-day kits are not required.
@@ -188,7 +187,7 @@ Track expansions as separate releases. Order below is suggested, not rigid.
 
 ### Content & Lineup expansions
 
-- [ ] Import any M7-probed competition or older season that the M8 catalog left out, if later coverage or appetite supports it.
+- [ ] Import any competition, season, or match that the M8 catalog left out, if later coverage or appetite supports it.
 - [ ] Other 2nd tiers where lineup coverage is solid.
 - [ ] Free-tier periodic updates for leagues you already track.
 - [ ] **Classics / featured** match flag + short curated list (hand and/or heuristics).

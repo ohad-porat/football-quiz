@@ -19,8 +19,8 @@
 | Online | Offline only at first; **online leaderboards later**; no multiplayer / vs |
 | Language (v1) | English UI + English-oriented names; **i18n later** (Hebrew + RTL, then more) |
 | First game | **Guess the Lineup** only |
-| First data | **Premier League only**. Dev slice first: **15** Big Six games from **2024/25** (free tier). M7 probes coverage; M8 expands with that paid-month dump. |
-| Paid API | **Do not pay for MVP through M6.** M7–M8: one paid month, Mega if needed, then cancel; free for occasional catch-up |
+| First data | **Premier League only**. Dev slice first: **15** Big Six games from **2024/25** (free tier). M7 probes coverage; M8 expands with that paid-month dump of the M7 priority catalog. |
+| Paid API | **Do not pay for MVP through M6.** M7–M8: one paid month, start on **Pro**, upgrade only if needed, then cancel; free for occasional catch-up |
 | Match discovery | Browse/search + **Random** over imported set; **Classics / featured** later |
 | Modes | **Timed** and **Unlimited** |
 | Hints | Tap empty pitch slot → reveal **first letter** of matchable name; **unlimited hints**, each **costs points** |
@@ -190,18 +190,30 @@ Each milestone should end with something you can run on **simulator** and, when 
 - **Test:** force a few scores; order and place line correct; survives app restart.
 
 ### M7 — Coverage probe
-- One paid API month. Probe every accessible season, including older history, for:
-  - Club leagues: Big Five, Championship, Eredivisie, Belgian Pro League, Primeira Liga, and Ligat Ha'al
-  - UEFA club cups: Champions League, Europa League / UEFA Cup, Conference League, and Cup Winners' Cup
-  - International tournaments: World Cup, European Championship, Copa América, Africa Cup of Nations, and UEFA Nations League
+- One paid API month. Probe every accessible season, including older history, for the catalog below. Aim to cover **all seasons** of every listed competition.
 - Record seasons, lineup coverage, formation/grid coverage, and whether a match has a full 11+11. Note how far back each competition actually goes.
-- Recent seasons may support a full catalog. Older seasons do not need every fixture. A few complete notable matches are enough, such as Manchester United vs Arsenal from 2003/04, or a World Cup or European Championship match, if that lineup exists.
-- The probe report decides what M8 imports. Do not assume 30–40 full seasons, and do not assume every probed tournament ships in M8.
-- Last: plan later expansions from the probe, including extra leagues, leftover tournament seasons, and anything that was out of reach.
-- **Test:** the report lists usable seasons, a short older-match shortlist, coverage gaps, and the later expansion plan.
+- The probe report says which matches are usable. M8 imports every usable match, in this priority order. If coverage, quota, or shipped DB size forces a cut, keep higher-priority items and drop from the bottom of the list.
+- Cup Winners' Cup is out of scope for now: API-Football has no catalog entry for it. League Cup is out of scope.
+- Last: plan later expansions from the probe, including leftover seasons, incomplete matches, and anything that was out of reach.
+- **Test:** the report lists usable seasons and matches, coverage gaps, any cuts by priority, and the later expansion plan.
+
+Priority catalog, all seasons:
+
+1. Premier League, La Liga, Serie A, Bundesliga, Ligue 1
+2. World Cup, European Championship, Champions League
+3. Europa League, Copa América
+4. FA Cup, Championship
+5. Ligat Ha'al, Israel State Cup
+6. Eredivisie, Belgian Pro League, Primeira Liga
+7. Brazilian Serie A, Argentine Liga Profesional
+8. Conference League, UEFA Nations League
+9. Copa del Rey, Coppa Italia, DFB-Pokal
+10. MLS
+11. Africa Cup of Nations, Saudi Pro League, J1 League
+12. Süper Lig, Greek Super League, Liga MX
 
 ### M8 — Expand database
-- Import the recent complete matches and the older shortlist from the M7 probe.
+- Import every usable match from the M7 probe, all seasons, in the M7 priority order. A usable match has a full 11+11. If the full dump cannot ship, cut from the bottom of that list.
 - Add league and season filters for the larger catalog.
 - Add a season kit book per club, clash checks, and review only the flagged matches. Colors only need to make sense for the club and not clash; exact match-day kits are not required.
 - Keep hand fixes (names, aliases, formations, kits, and lineup starters, positions, and shirt numbers) in repo files that every import applies, so they survive a re-import or a database rebuild.
@@ -233,7 +245,7 @@ Track expansions as separate releases. Order below is suggested, not rigid.
 Progress ticks for this roadmap live in [`CHECKLIST.md`](CHECKLIST.md).
 
 ### Content & Lineup expansions
-- Import any M7-probed competition or older season that the M8 catalog left out, if later coverage or appetite supports it.
+- Import any competition, season, or match that the M8 catalog left out, if later coverage or appetite supports it.
 - Other 2nd tiers where lineup coverage is solid.
 - Free-tier periodic updates for leagues you already track.
 - **Classics / featured** match flag + short curated list (hand and/or heuristics).
@@ -321,7 +333,7 @@ Profiles in `eas.json`:
 | Release | Ships |
 |---|---|
 | **MVP** | Lineup + M8 catalog + personal bests + both stores |
-| **Content++** | Cups and extra leagues after the M8 dump |
+| **Content++** | Competitions, seasons, or matches left out of the M8 dump |
 | **Crest** | Guess the Crest + continent filters |
 | **Geography** | Map quiz + continent maps |
 | **Career path** | Guess the player by club career (name TBD) |
