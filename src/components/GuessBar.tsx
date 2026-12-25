@@ -11,6 +11,7 @@ type Props = {
   total: number;
   score: number | null;
   clock: string | null;
+  onFieldFocus: () => void;
 };
 
 export function GuessBar({
@@ -22,6 +23,7 @@ export function GuessBar({
   total,
   score,
   clock,
+  onFieldFocus,
 }: Props) {
   const complete = total > 0 && found === total;
   const blank = !value.trim();
@@ -52,6 +54,7 @@ export function GuessBar({
               autoComplete="off"
               autoCorrect={false}
               onChangeText={onChangeText}
+              onFocus={onFieldFocus}
               onSubmitEditing={onSubmit}
               placeholder="Name a player"
               placeholderTextColor={colors.muted}

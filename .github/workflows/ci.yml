@@ -40,6 +40,8 @@ jobs:
         run: npm run content:guess-smoke
       - name: Scoring
         run: npm run content:score-smoke
+      - name: Hints
+        run: npm run content:hint-smoke
       - name: Lineup rules
         run: npm run content:lineup-smoke
       - name: Random picker
