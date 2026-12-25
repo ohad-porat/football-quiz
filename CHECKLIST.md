@@ -123,10 +123,10 @@ Broken into reviewable tickets (each = branch + PR):
 
 #### M5.2 — Hints
 
-- [ ] Select an empty shirt, then **Hint**. First letter of the shirt name.
-- [ ] Tapping a found shirt shows `14 Thierry Henry` and clears any empty-shirt selection.
-- [ ] Hinted finds award 50.
-- [ ] **Test:** hint a shirt, find that player, score 50 for him.
+- [x] Select an empty shirt, then **Hint**. First letter of the shirt name.
+- [x] Tapping a found shirt shows `14 Thierry Henry` and clears any empty-shirt selection.
+- [x] Hinted finds award 50.
+- [x] **Test:** hint a shirt, find that player, score 50 for him.
 
 #### M5.3 — Give up and the finished pitch
 

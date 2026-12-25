@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { Shirt } from '@/components/Shirt';
+import { hintLetter } from '@/lineup/hint-session';
 import { pitchLabelLayout } from '@/lineup/pitch-label';
 import { X_INSET } from '@/lineup/place';
 import type { PlacedSlot } from '@/lineup/types';
@@ -12,35 +13,51 @@ type Props = {
   slot: PlacedSlot;
   label: string;
   revealed: boolean;
+  hinted: boolean;
+  selected: boolean;
   fill: string;
   border: string;
+  onPress: () => void;
 };
 
-export function PitchSlot({ slot, label, revealed, fill, border }: Props) {
-  const { lines, shrinkToFit } = pitchLabelLayout(label);
+export function PitchSlot({
+  slot,
+  label,
+  revealed,
+  hinted,
+  selected,
+  fill,
+  border,
+  onPress,
+}: Props) {
+  const shown = revealed ? label : hinted ? hintLetter(slot.pitchName) : null;
+  const { lines, shrinkToFit } = pitchLabelLayout(shown ?? '');
 
   return (
-    <View
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
       style={[
         styles.wrap,
         {
           left: `${slot.x * 100}%`,
           top: `${slot.y * 100}%`,
         },
+        selected && styles.selected,
       ]}
     >
       <Shirt fill={fill} border={border} />
-      {revealed ? (
+      {shown ? (
         <Text
           adjustsFontSizeToFit={shrinkToFit}
           minimumFontScale={0.55}
           numberOfLines={lines}
           style={styles.name}
         >
-          {label}
+          {shown}
         </Text>
       ) : null}
-    </View>
+    </Pressable>
   );
 }
 
@@ -51,6 +68,10 @@ const styles = StyleSheet.create({
     marginLeft: `${-LABEL_WIDTH_PCT / 2}%`,
     marginTop: -12,
     alignItems: 'center',
+  },
+  selected: {
+    borderWidth: 2,
+    borderColor: colors.accent,
   },
   name: {
     width: '100%',

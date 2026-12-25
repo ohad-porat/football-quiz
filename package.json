@@ -25,6 +25,7 @@
     "content:matcher-db-smoke": "tsx scripts/content/matcher-db-smoke.ts",
     "content:guess-smoke": "tsx scripts/content/guess-smoke.ts",
     "content:score-smoke": "tsx scripts/content/score-smoke.ts",
+    "content:hint-smoke": "tsx scripts/content/hint-smoke.ts",
     "build:android:apk": "npx eas-cli build --platform android --profile preview",
     "build:android:dev": "npx eas-cli build --platform android --profile development",
     "lint": "expo lint src scripts"

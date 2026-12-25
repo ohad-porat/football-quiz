@@ -20,6 +20,14 @@ import { getMatch, getMatchLineups } from '@/content/repository';
 import type { MatchLineups, MatchSummary } from '@/content/types';
 import { parseGameMode } from '@/lineup/game-mode';
 import { isComplete, submitGuess } from '@/lineup/guess-session';
+import {
+  applyHint,
+  canHint,
+  chipKind,
+  dismissChip,
+  foundInspectMessage,
+  tapPitchSlot,
+} from '@/lineup/hint-session';
 import { placeMatchLineups } from '@/lineup/place';
 import { formatElapsed, nowMs, roundScore } from '@/lineup/score';
 import { scrollTargetFor } from '@/lineup/scroll-to-slot';
@@ -61,6 +69,9 @@ export default function MatchScreen() {
   const [endedAt, setEndedAt] = useState<number | null>(null);
   const roundKey = `${validId ?? 'none'}:${mode ?? ''}`;
   const [clockKey, setClockKey] = useState(roundKey);
+  const [hintedIds, setHintedIds] = useState<ReadonlySet<number>>(new Set());
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [hintKey, setHintKey] = useState(roundKey);
   const scrollRef = useRef<ScrollViewInstance>(null);
   // Measurements for scrolling to a found player. A ref, so scrolling causes no re-renders.
   const layout = useRef({
@@ -118,6 +129,12 @@ export default function MatchScreen() {
     setEndedAt(null);
   }
 
+  if (hintKey !== roundKey) {
+    setHintKey(roundKey);
+    setHintedIds(new Set());
+    setOpenId(null);
+  }
+
   const current = validId === null ? null : loaded?.id === validId ? loaded : undefined;
   const match = current === undefined ? undefined : current === null ? null : current.match;
   const lineups = current && current !== null ? current.lineups : null;
@@ -156,7 +173,12 @@ export default function MatchScreen() {
     }
   }
 
+  function closeChip() {
+    setOpenId(dismissChip());
+  }
+
   function handleSubmit() {
+    closeChip();
     const outcome = submitGuess(session.input, players, session.foundIds);
     if (!outcome) {
       return;
@@ -168,6 +190,9 @@ export default function MatchScreen() {
       input: outcome.input,
       message: outcome.message,
     });
+    if (openId !== null && outcome.foundIds.has(openId)) {
+      setOpenId(null);
+    }
     if (isComplete(outcome.foundIds, players)) {
       Keyboard.dismiss();
       setEndedAt(nowMs());
@@ -183,12 +208,54 @@ export default function MatchScreen() {
   const roundScoreValue = mode
     ? roundScore({
         mode,
-        found: [...session.foundIds].map(() => ({ hinted: false })),
+        found: [...session.foundIds].map((playerId) => ({
+          hinted: hintedIds.has(playerId),
+        })),
         completed,
         elapsedMs,
       })
     : 0;
   const clock = mode === 'timed' ? formatElapsed(elapsedMs) : null;
+  const roundOver = completed;
+  const openPlayer =
+    openId === null ? undefined : players.find((entry) => entry.playerId === openId);
+  const openKind =
+    openId === null ? null : chipKind(openId, session.foundIds, hintedIds);
+  const chip =
+    openPlayer && openKind
+      ? {
+          kind: openKind,
+          label:
+            openKind === 'hint'
+              ? 'Hint'
+              : foundInspectMessage({
+                  displayName: openPlayer.displayName,
+                  shirtNumber: openPlayer.shirtNumber,
+                }),
+        }
+      : null;
+
+  function handleSlotPress(playerId: number) {
+    if (roundOver) {
+      return;
+    }
+    const result = tapPitchSlot({
+      playerId,
+      foundIds: session.foundIds,
+      hintedIds,
+      openId,
+    });
+    setOpenId(result.openId);
+  }
+
+  function handleHint() {
+    if (roundOver || !canHint(openId, session.foundIds, hintedIds)) {
+      return;
+    }
+    const next = applyHint(openId, hintedIds);
+    setHintedIds(next.hintedIds);
+    setOpenId(next.openId);
+  }
 
   if (!mode) {
     return <Redirect href="/lineup/mode" />;
@@ -219,10 +286,12 @@ export default function MatchScreen() {
           ) : match === null ? (
             <Text style={styles.title}>Match not found.</Text>
           ) : (
-            <View
+            <Pressable
+              accessible={false}
               onLayout={(event) => {
                 layout.current.blockTop = event.nativeEvent.layout.y;
               }}
+              onPress={closeChip}
               style={styles.block}
             >
               <Text style={styles.title}>
@@ -249,18 +318,28 @@ export default function MatchScreen() {
                       awayKits={lineups.away.kits}
                       revealAll={revealed}
                       foundIds={session.foundIds}
+                      hintedIds={hintedIds}
+                      openId={roundOver ? null : openId}
+                      chip={roundOver ? null : chip}
+                      onSlotPress={handleSlotPress}
+                      onPitchPress={closeChip}
+                      onHint={handleHint}
                     />
                   </View>
                   <Text style={styles.sideLabel}>
                     {lineups.home.clubName} · {lineups.home.formation ?? 'unknown formation'}
                   </Text>
+                  {completed ? null : (
+                    <Text style={styles.hintCaption}>Tap a shirt, then Hint</Text>
+                  )}
                   <Pressable
                     accessibilityRole="button"
-                    onPress={() =>
+                    onPress={() => {
+                      closeChip();
                       setRevealedForId((currentId) =>
                         currentId === validId ? null : validId,
-                      )
-                    }
+                      );
+                    }}
                     style={({ pressed }) => [styles.reveal, pressed && styles.backPressed]}
                   >
                     <Text style={styles.backLabel}>
@@ -271,12 +350,15 @@ export default function MatchScreen() {
               ) : (
                 <Text style={styles.meta}>Lineups unavailable.</Text>
               )}
-            </View>
+            </Pressable>
           )}
 
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.back()}
+            onPress={() => {
+              closeChip();
+              router.back();
+            }}
             style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
           >
             <Text style={styles.backLabel}>Back to matches</Text>
@@ -288,7 +370,11 @@ export default function MatchScreen() {
             found={session.foundIds.size}
             message={session.message}
             onChangeText={(input) => setGuessing({ ...session, input })}
-            onSubmit={handleSubmit}
+            onFieldFocus={closeChip}
+            onSubmit={() => {
+              closeChip();
+              handleSubmit();
+            }}
             score={mode === 'timed' ? roundScoreValue : null}
             total={players.length}
             value={session.input}
@@ -335,6 +421,12 @@ const styles = StyleSheet.create({
     fontFamily: 'DMSans_700Bold',
     fontSize: 14,
     color: colors.cream,
+    textAlign: 'center',
+  },
+  hintCaption: {
+    fontFamily: 'DMSans_400Regular',
+    fontSize: 13,
+    color: colors.muted,
     textAlign: 'center',
   },
   reveal: {
