@@ -141,17 +141,22 @@ Broken into reviewable tickets (each = branch + PR):
 - [ ] End screen place line only when in top 10.
 - [ ] **Test:** force a few scores; order and place line correct; survives app restart.
 
-### M7 — Coverage probe
+### M7 — UI redesign
+
+- [ ] Apply the later visual design across the Lineup flow. Details wait for that design.
+- [ ] **Test:** the redesigned screens still run the M2–M6 flow on simulator.
+
+### M8 — Coverage probe
 
 - [ ] One paid API month. Probe every accessible season, including older history, for the 31 competitions on the `PLAN.md` priority list. Aim to cover all seasons of every listed competition.
 - [ ] Record seasons, lineup coverage, formation/grid coverage, whether a match has a full 11+11, and how far back each competition goes.
-- [ ] Write the probe report. It lists usable matches for M8. If coverage, quota, or shipped DB size forces a cut, keep higher-priority items from the `PLAN.md` list.
+- [ ] Write the probe report. It lists usable matches for M9. If coverage, quota, or shipped DB size forces a cut, keep higher-priority items from the `PLAN.md` list.
 - [ ] Last: plan later expansions from the probe, including leftover seasons, incomplete matches, and anything that was out of reach.
 - [ ] **Test:** the report lists usable seasons and matches, coverage gaps, any cuts by priority, and the later expansion plan.
 
-### M8 — Expand database
+### M9 — Expand database
 
-- [ ] Import every usable match from the M7 probe, all seasons, in the `PLAN.md` priority order. A usable match has a full 11+11. If the full dump cannot ship, cut from the bottom of that list.
+- [ ] Import every usable match from the M8 probe, all seasons, in the `PLAN.md` priority order. A usable match has a full 11+11. If the full dump cannot ship, cut from the bottom of that list.
 - [ ] Add league and season filters for the larger catalog.
 - [ ] Re-check match search with more clubs: each word can match either team, so `man city` would also return Manchester United vs Leicester City.
 - [ ] Store each club’s home, away, and third kit colors per season. They only need to make sense for the club and not clash; exact match-day kits are not required.
@@ -161,11 +166,6 @@ Broken into reviewable tickets (each = branch + PR):
 - [ ] Keep hand fixes (names, aliases, formations, kits, and lineup starters, positions, and shirt numbers) in repo files that every import applies, so they survive a re-import or a database rebuild.
 - [ ] Measure shipped DB size. Update snapshot checks with the larger DB: expected counts, clubs, seasons, and spot-check fixtures.
 - [ ] **Test:** re-import stays idempotent; validation fails a shipped clash; kits stay distinct; picker can filter by league and season.
-
-### M9 — UI redesign
-
-- [ ] Apply the later visual design across the Lineup flow. Details wait for that design.
-- [ ] **Test:** the redesigned screens still run the M2–M6 flow on simulator.
 
 ### M10 — Polish for store-ready Lineup MVP
 
@@ -187,7 +187,7 @@ Track expansions as separate releases. Order below is suggested, not rigid.
 
 ### Content & Lineup expansions
 
-- [ ] Import any competition, season, or match that the M8 catalog left out, if later coverage or appetite supports it.
+- [ ] Import any competition, season, or match that the M9 catalog left out, if later coverage or appetite supports it.
 - [ ] Other 2nd tiers where lineup coverage is solid.
 - [ ] Free-tier periodic updates for leagues you already track.
 - [ ] **Classics / featured** match flag + short curated list (hand and/or heuristics).

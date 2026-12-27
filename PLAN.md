@@ -19,8 +19,8 @@
 | Online | Offline only at first; **online leaderboards later**; no multiplayer / vs |
 | Language (v1) | English UI + English-oriented names; **i18n later** (Hebrew + RTL, then more) |
 | First game | **Guess the Lineup** only |
-| First data | **Premier League only**. Dev slice first: **15** Big Six games from **2024/25** (free tier). M7 probes coverage; M8 expands with that paid-month dump of the M7 priority catalog. |
-| Paid API | **Do not pay for MVP through M6.** M7–M8: one paid month, start on **Pro**, upgrade only if needed, then cancel; free for occasional catch-up |
+| First data | **Premier League only**. Dev slice first: **15** Big Six games from **2024/25** (free tier). M8 probes coverage; M9 expands with that paid-month dump of the M8 priority catalog. |
+| Paid API | **Do not pay for MVP through M7.** M8–M9: one paid month, start on **Pro**, upgrade only if needed, then cancel; free for occasional catch-up |
 | Match discovery | Browse/search + **Random** over imported set; **Classics / featured** later |
 | Modes | **Timed** and **Unlimited** |
 | Hints | Tap empty shirt, then **Hint**. First letter of the shirt name. Unlimited hints. Hint tap costs nothing; a later find of that player awards 50 |
@@ -189,10 +189,14 @@ Each milestone should end with something you can run on **simulator** and, when 
 - End screen place line only when in top 10.
 - **Test:** force a few scores; order and place line correct; survives app restart.
 
-### M7 — Coverage probe
+### M7 — UI redesign
+- Apply the later visual design across the Lineup flow. Details wait for that design.
+- **Test:** the redesigned screens still run the M2–M6 flow on simulator.
+
+### M8 — Coverage probe
 - One paid API month. Probe every accessible season, including older history, for the catalog below. Aim to cover **all seasons** of every listed competition.
 - Record seasons, lineup coverage, formation/grid coverage, and whether a match has a full 11+11. Note how far back each competition actually goes.
-- The probe report says which matches are usable. M8 imports every usable match, in this priority order. If coverage, quota, or shipped DB size forces a cut, keep higher-priority items and drop from the bottom of the list.
+- The probe report says which matches are usable. M9 imports every usable match, in this priority order. If coverage, quota, or shipped DB size forces a cut, keep higher-priority items and drop from the bottom of the list.
 - Cup Winners' Cup is out of scope for now: API-Football has no catalog entry for it. League Cup is out of scope.
 - Last: plan later expansions from the probe, including leftover seasons, incomplete matches, and anything that was out of reach.
 - **Test:** the report lists usable seasons and matches, coverage gaps, any cuts by priority, and the later expansion plan.
@@ -212,17 +216,13 @@ Priority catalog, all seasons:
 11. Africa Cup of Nations, Saudi Pro League, J1 League
 12. Süper Lig, Greek Super League, Liga MX
 
-### M8 — Expand database
-- Import every usable match from the M7 probe, all seasons, in the M7 priority order. A usable match has a full 11+11. If the full dump cannot ship, cut from the bottom of that list.
+### M9 — Expand database
+- Import every usable match from the M8 probe, all seasons, in the M8 priority order. A usable match has a full 11+11. If the full dump cannot ship, cut from the bottom of that list.
 - Add league and season filters for the larger catalog.
 - Add a season kit book per club, clash checks, and review only the flagged matches. Colors only need to make sense for the club and not clash; exact match-day kits are not required.
 - Keep hand fixes (names, aliases, formations, kits, and lineup starters, positions, and shirt numbers) in repo files that every import applies, so they survive a re-import or a database rebuild.
 - Measure shipped DB size. Update snapshot checks with the larger DB: expected counts, clubs, seasons, and spot-check fixtures.
 - **Test:** re-import stays idempotent; validation passes; kits stay distinct; picker can filter by league and season.
-
-### M9 — UI redesign
-- Apply the later visual design across the Lineup flow. Details wait for that design.
-- **Test:** the redesigned screens still run the M2–M6 flow on simulator.
 
 ### M10 — Polish for store-ready Lineup MVP
 - Empty/error states, keyboard UX, basic accessibility, app icon/splash, English copy pass.
@@ -234,7 +234,7 @@ Priority catalog, all seasons:
 - Submit Google Play + App Store.
 - Tag content + app version together.
 
-**MVP done when:** public Lineup quiz, M8 catalog, offline, personal bests, both stores.
+**MVP done when:** public Lineup quiz, M9 catalog, offline, personal bests, both stores.
 
 ---
 
@@ -245,7 +245,7 @@ Track expansions as separate releases. Order below is suggested, not rigid.
 Progress ticks for this roadmap live in [`CHECKLIST.md`](CHECKLIST.md).
 
 ### Content & Lineup expansions
-- Import any competition, season, or match that the M8 catalog left out, if later coverage or appetite supports it.
+- Import any competition, season, or match that the M9 catalog left out, if later coverage or appetite supports it.
 - Other 2nd tiers where lineup coverage is solid.
 - Free-tier periodic updates for leagues you already track.
 - **Classics / featured** match flag + short curated list (hand and/or heuristics).
@@ -286,7 +286,7 @@ Working title only — rename before shipping.
 - Content schema migrations + versioning.
 - Import dry-run / diff reports before applying.
 - When the shipped DB grows, update snapshot checks with it: `scripts/content/import/slice.ts`, `validate.ts`, `validate-smoke.ts`, `query-smoke.ts`, and any PLAN test wording that still assumes the 15-match 2024/25 Big Six slice. Keep the scripts; change expected counts, clubs, seasons, and spot-check fixtures. The app reads live counts.
-- Before a full-season import, add the season kit book and clash checks from M8.
+- Before a full-season import, add the season kit book and clash checks from M9.
 - When older seasons first introduce a real five-player line (`5-3-2`, `5-4-1`, `3-5-2`, or similar), open that match on the simulator and check the pitch: the line of 5 spans the width, narrower rows stay centered, and names remain readable.
 - Matcher regression fixtures from real mis-guesses.
 - CI: lint and typecheck, unit tests, integration tests. A new test goes in the unit job if it needs no database, otherwise the integration job.
@@ -332,8 +332,8 @@ Profiles in `eas.json`:
 
 | Release | Ships |
 |---|---|
-| **MVP** | Lineup + M8 catalog + personal bests + both stores |
-| **Content++** | Competitions, seasons, or matches left out of the M8 dump |
+| **MVP** | Lineup + M9 catalog + personal bests + both stores |
+| **Content++** | Competitions, seasons, or matches left out of the M9 dump |
 | **Crest** | Guess the Crest + continent filters |
 | **Geography** | Map quiz + continent maps |
 | **Career path** | Guess the player by club career (name TBD) |
