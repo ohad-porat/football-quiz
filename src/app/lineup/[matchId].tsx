@@ -1,7 +1,9 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import {
+  Alert,
+  AppState,
   Keyboard,
   KeyboardAvoidingView,
   Pressable,
@@ -29,6 +31,12 @@ import {
   tapPitchSlot,
 } from '@/lineup/hint-session';
 import { placeMatchLineups } from '@/lineup/place';
+import {
+  finishCopy,
+  roundHasEnded,
+  roundIsComplete,
+  type RoundEnd,
+} from '@/lineup/round-end';
 import { formatElapsed, nowMs, roundScore } from '@/lineup/score';
 import { scrollTargetFor } from '@/lineup/scroll-to-slot';
 import type { PlacedMatch } from '@/lineup/types';
@@ -60,8 +68,6 @@ export default function MatchScreen() {
   const parsedId = Number(Array.isArray(matchId) ? matchId[0] : matchId);
   const validId = Number.isInteger(parsedId) ? parsedId : null;
   const [loaded, setLoaded] = useState<LoadedMatch | null>(null);
-  const [revealedForId, setRevealedForId] = useState<number | null>(null);
-  const revealed = validId !== null && revealedForId === validId;
   const [guessing, setGuessing] = useState<Guessing | null>(null);
   const session = guessing?.id === validId ? guessing : { id: validId, ...NOTHING_GUESSED };
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -72,7 +78,11 @@ export default function MatchScreen() {
   const [hintedIds, setHintedIds] = useState<ReadonlySet<number>>(new Set());
   const [openId, setOpenId] = useState<number | null>(null);
   const [hintKey, setHintKey] = useState(roundKey);
+  const [roundEnd, setRoundEnd] = useState<RoundEnd>('playing');
+  const [endKey, setEndKey] = useState(roundKey);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const roundEndRef = useRef(roundEnd);
+  const endRoundLatest = useRef<(next: Exclude<RoundEnd, 'playing'>) => void>(() => {});
   // Measurements for scrolling to a found player. A ref, so scrolling causes no re-renders.
   const layout = useRef({
     scrollY: 0,
@@ -104,6 +114,7 @@ export default function MatchScreen() {
             setStartedAt(stamp);
             setNow(stamp);
             setEndedAt(null);
+            setRoundEnd('playing');
           }
         }
       })
@@ -135,6 +146,11 @@ export default function MatchScreen() {
     setOpenId(null);
   }
 
+  if (endKey !== roundKey) {
+    setEndKey(roundKey);
+    setRoundEnd('playing');
+  }
+
   const current = validId === null ? null : loaded?.id === validId ? loaded : undefined;
   const match = current === undefined ? undefined : current === null ? null : current.match;
   const lineups = current && current !== null ? current.lineups : null;
@@ -149,6 +165,14 @@ export default function MatchScreen() {
   const clockReady = clockKey === roundKey;
   const liveStartedAt = clockReady ? startedAt : null;
   const liveEndedAt = clockReady ? endedAt : null;
+  const roundOver = roundHasEnded(roundEnd);
+  const completed = roundIsComplete(roundEnd);
+  const gaveUp = roundEnd === 'gave-up';
+  const liveRound = Boolean(lineups && placed) && !roundOver;
+
+  useEffect(() => {
+    roundEndRef.current = roundEnd;
+  }, [roundEnd]);
 
   useEffect(() => {
     if (liveStartedAt === null || liveEndedAt !== null) {
@@ -177,7 +201,42 @@ export default function MatchScreen() {
     setOpenId(dismissChip());
   }
 
+  function endRound(next: Exclude<RoundEnd, 'playing'>) {
+    if (roundHasEnded(roundEndRef.current)) {
+      return;
+    }
+    Keyboard.dismiss();
+    const stamp = nowMs();
+    setEndedAt(stamp);
+    setNow(stamp);
+    setOpenId(null);
+    setGuessing((current) => {
+      const base = current?.id === validId ? current : { id: validId, ...NOTHING_GUESSED };
+      return { ...base, message: null };
+    });
+    roundEndRef.current = next;
+    setRoundEnd(next);
+  }
+
+  useEffect(() => {
+    endRoundLatest.current = endRound;
+  });
+
+  function confirmGiveUp() {
+    if (!liveRound) {
+      return;
+    }
+    closeChip();
+    Alert.alert('Give up and reveal the lineups?', undefined, [
+      { text: 'Keep playing', style: 'cancel' },
+      { text: 'Give up', style: 'destructive', onPress: () => endRound('gave-up') },
+    ]);
+  }
+
   function handleSubmit() {
+    if (roundOver) {
+      return;
+    }
     closeChip();
     const outcome = submitGuess(session.input, players, session.foundIds);
     if (!outcome) {
@@ -194,17 +253,34 @@ export default function MatchScreen() {
       setOpenId(null);
     }
     if (isComplete(outcome.foundIds, players)) {
-      Keyboard.dismiss();
-      setEndedAt(nowMs());
+      endRound('complete');
     }
     if (outcome.scrollToId !== null) {
       scrollToPlayer(outcome.scrollToId);
     }
   }
 
+  useEffect(() => {
+    if (!liveRound) {
+      return;
+    }
+    if (AppState.currentState === 'background') {
+      endRoundLatest.current('gave-up');
+    }
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') {
+        endRoundLatest.current('gave-up');
+      }
+    });
+    return () => sub.remove();
+  }, [liveRound]);
+
+  usePreventRemove(liveRound, () => {
+    confirmGiveUp();
+  });
+
   const elapsedMs =
     liveStartedAt === null ? 0 : (liveEndedAt ?? now) - liveStartedAt;
-  const completed = isComplete(session.foundIds, players);
   const roundScoreValue = mode
     ? roundScore({
         mode,
@@ -216,11 +292,10 @@ export default function MatchScreen() {
       })
     : 0;
   const clock = mode === 'timed' ? formatElapsed(elapsedMs) : null;
-  const roundOver = completed;
   const openPlayer =
     openId === null ? undefined : players.find((entry) => entry.playerId === openId);
   const openKind =
-    openId === null ? null : chipKind(openId, session.foundIds, hintedIds);
+    openId === null ? null : chipKind(openId, session.foundIds, hintedIds, roundOver);
   const chip =
     openPlayer && openKind
       ? {
@@ -236,20 +311,18 @@ export default function MatchScreen() {
       : null;
 
   function handleSlotPress(playerId: number) {
-    if (roundOver) {
-      return;
-    }
     const result = tapPitchSlot({
       playerId,
       foundIds: session.foundIds,
       hintedIds,
       openId,
+      roundOver,
     });
     setOpenId(result.openId);
   }
 
   function handleHint() {
-    if (roundOver || !canHint(openId, session.foundIds, hintedIds)) {
+    if (roundOver || !canHint(openId, session.foundIds, hintedIds, roundOver)) {
       return;
     }
     const next = applyHint(openId, hintedIds);
@@ -316,11 +389,11 @@ export default function MatchScreen() {
                       away={placed.away}
                       homeKits={lineups.home.kits}
                       awayKits={lineups.away.kits}
-                      revealAll={revealed}
+                      roundOver={roundOver}
                       foundIds={session.foundIds}
                       hintedIds={hintedIds}
-                      openId={roundOver ? null : openId}
-                      chip={roundOver ? null : chip}
+                      openId={openId}
+                      chip={chip}
                       onSlotPress={handleSlotPress}
                       onPitchPress={closeChip}
                       onHint={handleHint}
@@ -329,23 +402,18 @@ export default function MatchScreen() {
                   <Text style={styles.sideLabel}>
                     {lineups.home.clubName} · {lineups.home.formation ?? 'unknown formation'}
                   </Text>
-                  {completed ? null : (
+                  {!roundOver ? (
                     <Text style={styles.hintCaption}>Tap a shirt, then Hint</Text>
-                  )}
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => {
-                      closeChip();
-                      setRevealedForId((currentId) =>
-                        currentId === validId ? null : validId,
-                      );
-                    }}
-                    style={({ pressed }) => [styles.reveal, pressed && styles.backPressed]}
-                  >
-                    <Text style={styles.backLabel}>
-                      {revealed ? 'Hide names' : 'Reveal names'}
-                    </Text>
-                  </Pressable>
+                  ) : null}
+                  {!roundOver ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={confirmGiveUp}
+                      style={({ pressed }) => [styles.reveal, pressed && styles.backPressed]}
+                    >
+                      <Text style={styles.backLabel}>Give up</Text>
+                    </Pressable>
+                  ) : null}
                 </>
               ) : (
                 <Text style={styles.meta}>Lineups unavailable.</Text>
@@ -353,22 +421,27 @@ export default function MatchScreen() {
             </Pressable>
           )}
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              closeChip();
-              router.back();
-            }}
-            style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
-          >
-            <Text style={styles.backLabel}>Back to matches</Text>
-          </Pressable>
+          {!liveRound ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                closeChip();
+                router.back();
+              }}
+              style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
+            >
+              <Text style={styles.backLabel}>Back to matches</Text>
+            </Pressable>
+          ) : null}
         </ScrollView>
         {lineups && placed ? (
           <GuessBar
             clock={clock}
+            ended={roundOver}
+            finishLabel={finishCopy(roundEnd)}
             found={session.foundIds.size}
-            message={session.message}
+            gaveUp={gaveUp}
+            message={roundOver ? null : session.message}
             onChangeText={(input) => setGuessing({ ...session, input })}
             onFieldFocus={closeChip}
             onSubmit={() => {

@@ -7,4 +7,5 @@ export const colors = {
   muted: '#D6E5DC',
   accent: '#E8C547',
   danger: '#C45C4A',
+  missed: '#FF8E7C',
 } as const;
