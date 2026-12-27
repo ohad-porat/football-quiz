@@ -130,9 +130,9 @@ Broken into reviewable tickets (each = branch + PR):
 
 #### M5.3 — Give up and the finished pitch
 
-- [ ] Give up, confirmed Back, backgrounding, and locking end the round.
-- [ ] Finished pitch shows all 22 names; misses look different.
-- [ ] Remove **Reveal names**.
+- [x] Give up, confirmed Back, backgrounding, and locking end the round.
+- [x] Finished pitch shows all 22 names; misses look different.
+- [x] Remove **Reveal names**.
 - [ ] **Test:** full round both modes on phone APK.
 
 ### M6 — Personal bests

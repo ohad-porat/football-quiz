@@ -21,8 +21,9 @@ export function chipKind(
   playerId: number,
   foundIds: ReadonlySet<number>,
   hintedIds: ReadonlySet<number>,
+  roundOver = false,
 ): ChipKind | null {
-  if (foundIds.has(playerId)) {
+  if (roundOver || foundIds.has(playerId)) {
     return 'inspect';
   }
   if (hintedIds.has(playerId)) {
@@ -36,6 +37,7 @@ export type TapPitchInput = {
   foundIds: ReadonlySet<number>;
   hintedIds: ReadonlySet<number>;
   openId: number | null;
+  roundOver?: boolean;
 };
 
 export type TapPitchResult = {
@@ -43,7 +45,7 @@ export type TapPitchResult = {
 };
 
 export function tapPitchSlot(input: TapPitchInput): TapPitchResult {
-  if (chipKind(input.playerId, input.foundIds, input.hintedIds) === null) {
+  if (chipKind(input.playerId, input.foundIds, input.hintedIds, input.roundOver) === null) {
     return { openId: null };
   }
   if (input.openId === input.playerId) {
@@ -60,10 +62,11 @@ export function canHint(
   openId: number | null,
   foundIds: ReadonlySet<number>,
   hintedIds: ReadonlySet<number>,
+  roundOver = false,
 ): boolean {
   return (
     openId !== null &&
-    chipKind(openId, foundIds, hintedIds) === 'hint'
+    chipKind(openId, foundIds, hintedIds, roundOver) === 'hint'
   );
 }
 

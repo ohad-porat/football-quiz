@@ -15,6 +15,7 @@ type Props = {
   revealed: boolean;
   hinted: boolean;
   selected: boolean;
+  missed?: boolean;
   fill: string;
   border: string;
   onPress: () => void;
@@ -26,6 +27,7 @@ export function PitchSlot({
   revealed,
   hinted,
   selected,
+  missed = false,
   fill,
   border,
   onPress,
@@ -52,7 +54,7 @@ export function PitchSlot({
           adjustsFontSizeToFit={shrinkToFit}
           minimumFontScale={0.55}
           numberOfLines={lines}
-          style={styles.name}
+          style={[styles.name, missed && styles.missed]}
         >
           {shown}
         </Text>
@@ -80,5 +82,8 @@ const styles = StyleSheet.create({
     lineHeight: 12,
     color: colors.cream,
     textAlign: 'center',
+  },
+  missed: {
+    color: colors.missed,
   },
 });

@@ -23,10 +23,10 @@
 | Paid API | **Do not pay for MVP through M6.** M7–M8: one paid month, start on **Pro**, upgrade only if needed, then cancel; free for occasional catch-up |
 | Match discovery | Browse/search + **Random** over imported set; **Classics / featured** later |
 | Modes | **Timed** and **Unlimited** |
-| Hints | Tap empty pitch slot → reveal **first letter** of matchable name; **unlimited hints**, each **costs points** |
-| Give up | Always available → full lineups + what you missed |
-| Scoring | Simple: points per correct name + time bonus when finished (timed); tune after playtesting |
-| Personal records | Overall **Timed top 10** and **Unlimited top 10** (not per-match). End screen shows place **only if** the run made top 10 |
+| Hints | Tap empty shirt, then **Hint**. First letter of the shirt name. Unlimited hints. Hint tap costs nothing; a later find of that player awards 50 |
+| Give up | Always available. Confirm, then finished pitch. Keep earned name points. No extra penalty. No Timed bonus |
+| Scoring | 100 per full name, 50 per hinted name. Timed bonus `max(0, 800 - 4 * floor(elapsedSeconds))` only on 22/22. Unlimited shows no score |
+| Personal records | M6 keeps an overall Timed top 10. Unlimited has no top 10 |
 | Display name | None locally; accounts + display name only when online boards exist |
 | Positions | Formations on pitch only — **no** per-player position guessing in v1 |
 
@@ -95,9 +95,9 @@
 3. Pick match: search/browse (team, season, date) or Random.
 4. See match info + both formations on a pitch (22 empty slots).
 5. Type player names in any order; forgiving matcher fills the correct slot(s).
-6. Hints: tap empty slot → first letter; points penalty.
-7. Give up or complete → results: full lineups, misses, score; top-10 place line only if earned.
-8. Personal bests screen: Timed top 10 / Unlimited top 10 (overall), each row shows match + score (+ time if useful).
+6. Hints: tap an empty shirt, then **Hint**, to show the first letter. A later find of that player awards 50.
+7. Give up or complete → same match screen becomes the finished pitch: full lineups, misses, Timed score. Unlimited still shows no score.
+8. Personal bests screen: Timed top 10 overall. Unlimited has no board. Each row shows match + score (+ time if useful).
 
 ### Name matching (v1 rules)
 Accept the shirt name, the full shown name, and extra names from `scripts/content/import/curated-names.ts`.
@@ -180,8 +180,8 @@ Each milestone should end with something you can run on **simulator** and, when 
 
 ### M5 — Modes, timer, scoring, hints, give up
 - Timed vs Unlimited.
-- Hint on slot tap (first letter) + point cost.
-- Give up → results screen (full lineups, misses, score).
+- Select an empty shirt, then **Hint**, to reveal the first letter. Hinted finds award 50.
+- Give up → same match screen becomes the finished pitch (full lineups, misses, Timed score).
 - **Test:** full round both modes on phone APK.
 
 ### M6 — Personal bests
@@ -323,9 +323,9 @@ Profiles in `eas.json`:
 
 ## 9. Open tweaks (decide during implementation, not blockers)
 
-- Exact points per player / hint / time-bonus curve.
+- Exact points per player / hint / time-bonus curve: decided in M5. 100 / 50 / `max(0, 800 - 4 * seconds)`.
 - Ambiguous surname UX: decided in M4.2 (“Be more specific” above the input).
-- Whether Give up in timed mode still writes a run (recommend: yes, as incomplete/low score or separate flag — pick in M5/M6).
+- Whether Give up in timed mode still writes a run: decided in M5. Keep earned name points, no time bonus. Saving the run belongs to M6, and only Timed has a top 10.
 ---
 
 ## Quick reference — release train

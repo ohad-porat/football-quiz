@@ -22,7 +22,7 @@ type Props = {
   away: PlacedSlot[];
   homeKits: KitColors;
   awayKits: KitColors;
-  revealAll: boolean;
+  roundOver: boolean;
   foundIds: ReadonlySet<number>;
   hintedIds: ReadonlySet<number>;
   openId: number | null;
@@ -37,7 +37,7 @@ export function PitchView({
   away,
   homeKits,
   awayKits,
-  revealAll,
+  roundOver,
   foundIds,
   hintedIds,
   openId,
@@ -75,9 +75,10 @@ export function PitchView({
             key={`${slot.playerId}-${slot.sortOrder}`}
             slot={slot}
             label={labels.get(slot.playerId) ?? slot.pitchName}
-            revealed={revealAll || foundIds.has(slot.playerId)}
+            revealed={roundOver || foundIds.has(slot.playerId)}
             hinted={hintedIds.has(slot.playerId)}
-            selected={chip?.kind === 'hint' && openId === slot.playerId}
+            selected={!roundOver && chip?.kind === 'hint' && openId === slot.playerId}
+            missed={roundOver && !foundIds.has(slot.playerId)}
             fill={paint.fill}
             border={paint.border}
             onPress={() => onSlotPress(slot.playerId)}
@@ -91,9 +92,10 @@ export function PitchView({
             key={`${slot.playerId}-${slot.sortOrder}`}
             slot={slot}
             label={labels.get(slot.playerId) ?? slot.pitchName}
-            revealed={revealAll || foundIds.has(slot.playerId)}
+            revealed={roundOver || foundIds.has(slot.playerId)}
             hinted={hintedIds.has(slot.playerId)}
-            selected={chip?.kind === 'hint' && openId === slot.playerId}
+            selected={!roundOver && chip?.kind === 'hint' && openId === slot.playerId}
+            missed={roundOver && !foundIds.has(slot.playerId)}
             fill={paint.fill}
             border={paint.border}
             onPress={() => onSlotPress(slot.playerId)}

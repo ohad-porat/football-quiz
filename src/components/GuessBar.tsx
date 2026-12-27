@@ -11,6 +11,9 @@ type Props = {
   total: number;
   score: number | null;
   clock: string | null;
+  ended: boolean;
+  finishLabel: string | null;
+  gaveUp: boolean;
   onFieldFocus: () => void;
 };
 
@@ -23,9 +26,11 @@ export function GuessBar({
   total,
   score,
   clock,
+  ended,
+  finishLabel,
+  gaveUp,
   onFieldFocus,
 }: Props) {
-  const complete = total > 0 && found === total;
   const blank = !value.trim();
 
   return (
@@ -36,7 +41,15 @@ export function GuessBar({
       {clock || score !== null ? (
         <View style={styles.metaRow}>
           {clock ? (
-            <Text style={[styles.clock, complete && styles.clockComplete]}>{clock}</Text>
+            <Text
+              style={[
+                styles.clock,
+                ended && !gaveUp && styles.clockComplete,
+                ended && gaveUp && styles.clockGaveUp,
+              ]}
+            >
+              {clock}
+            </Text>
           ) : (
             <View />
           )}
@@ -44,8 +57,8 @@ export function GuessBar({
         </View>
       ) : null}
       <View style={styles.row}>
-        {complete ? (
-          <Text style={[styles.field, styles.complete]}>Found all players</Text>
+        {ended ? (
+          <Text style={[styles.field, styles.complete]}>{finishLabel}</Text>
         ) : (
           <>
             <TextInput
@@ -114,6 +127,9 @@ const styles = StyleSheet.create({
   },
   clockComplete: {
     color: colors.accent,
+  },
+  clockGaveUp: {
+    color: colors.danger,
   },
   liveScore: {
     fontFamily: 'BebasNeue_400Regular',
