@@ -16,6 +16,7 @@ function assert(condition: unknown, message: string): asserts condition {
 function match(id: number, home: string, away: string): MatchSummary {
   return {
     id,
+    apiFootballId: 1000 + id,
     kickoffUtc: '2024-08-18T15:30:00+00:00',
     seasonYear: 2024,
     homeClubName: home,

@@ -44,6 +44,8 @@ jobs:
         run: npm run content:hint-smoke
       - name: Finish
         run: npm run content:finish-smoke
+      - name: Personal bests
+        run: npm run content:bests-smoke
       - name: Lineup rules
         run: npm run content:lineup-smoke
       - name: Random picker
@@ -66,6 +68,8 @@ jobs:
         run: npm run content:smoke
       - name: Content queries
         run: npm run content:query-smoke
+      - name: Personal bests storage
+        run: npm run content:bests-db-smoke
       - name: Lineups from the shipped DB
         run: npm run content:lineup-db-smoke
       - name: Guess matcher on the shipped DB

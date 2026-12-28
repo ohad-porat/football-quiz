@@ -137,9 +137,10 @@ Broken into reviewable tickets (each = branch + PR):
 
 ### M6 — Personal bests
 
-- [ ] Persist runs; overall Timed top 10. Unlimited has no top 10.
-- [ ] End screen place line only when in top 10.
-- [ ] **Test:** force a few scores; order and place line correct; survives app restart.
+- [x] Persist Timed runs above 0 in `progress.sqlite`; overall Timed top 10. Unlimited has no top 10.
+- [x] Place line on the finished pitch only when in top 10.
+- [x] Personal bests screen from Home lists the Timed top 10.
+- [x] **Test:** force a few scores; order and place line correct; survives app restart.
 
 ### M7 — UI redesign
 

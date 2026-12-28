@@ -63,6 +63,7 @@ try {
   assert(first !== null, 'match 1 exists');
   assert(first?.homeClubName === 'Chelsea', 'match 1 home is Chelsea');
   assert(first?.awayClubName === 'Manchester City', 'match 1 away is Manchester City');
+  assert(first?.apiFootballId === 1208029, 'match 1 carries its API-Football ID');
 
   assert(getMatch(db, 9999) === null, 'missing match returns null');
 

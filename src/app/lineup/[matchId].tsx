@@ -30,6 +30,7 @@ import {
   foundInspectMessage,
   tapPitchSlot,
 } from '@/lineup/hint-session';
+import { buildLineupRun, placeLine } from '@/lineup/personal-bests';
 import { placeMatchLineups } from '@/lineup/place';
 import {
   finishCopy,
@@ -40,6 +41,8 @@ import {
 import { formatElapsed, nowMs, roundScore } from '@/lineup/score';
 import { scrollTargetFor } from '@/lineup/scroll-to-slot';
 import type { PlacedMatch } from '@/lineup/types';
+import { openProgressDatabase } from '@/progress/database';
+import { saveLineupRun } from '@/progress/repository';
 import { colors } from '@/theme/colors';
 
 type LoadedMatch = {
@@ -80,6 +83,9 @@ export default function MatchScreen() {
   const [hintKey, setHintKey] = useState(roundKey);
   const [roundEnd, setRoundEnd] = useState<RoundEnd>('playing');
   const [endKey, setEndKey] = useState(roundKey);
+  const [bestPlace, setBestPlace] = useState<{ endedAt: number; place: number | null } | null>(
+    null,
+  );
   const scrollRef = useRef<ScrollViewInstance>(null);
   const roundEndRef = useRef(roundEnd);
   const endRoundLatest = useRef<(next: Exclude<RoundEnd, 'playing'>) => void>(() => {});
@@ -175,6 +181,13 @@ export default function MatchScreen() {
   }, [roundEnd]);
 
   useEffect(() => {
+    if (mode === 'timed' && placed) {
+      // Ready before a background end. A failure is retried on save.
+      void openProgressDatabase().catch(() => {});
+    }
+  }, [mode, placed]);
+
+  useEffect(() => {
     if (liveStartedAt === null || liveEndedAt !== null) {
       return;
     }
@@ -201,7 +214,10 @@ export default function MatchScreen() {
     setOpenId(dismissChip());
   }
 
-  function endRound(next: Exclude<RoundEnd, 'playing'>) {
+  function endRound(
+    next: Exclude<RoundEnd, 'playing'>,
+    foundIds: ReadonlySet<number> = session.foundIds,
+  ) {
     if (roundHasEnded(roundEndRef.current)) {
       return;
     }
@@ -216,6 +232,23 @@ export default function MatchScreen() {
     });
     roundEndRef.current = next;
     setRoundEnd(next);
+
+    if (mode && match && liveStartedAt !== null) {
+      const run = buildLineupRun({
+        mode,
+        match,
+        foundIds,
+        hintedIds,
+        end: next,
+        startedAt: liveStartedAt,
+        endedAt: stamp,
+      });
+      if (run) {
+        void saveLineupRun(run)
+          .then((place) => setBestPlace({ endedAt: stamp, place }))
+          .catch(() => {});
+      }
+    }
   }
 
   useEffect(() => {
@@ -253,7 +286,7 @@ export default function MatchScreen() {
       setOpenId(null);
     }
     if (isComplete(outcome.foundIds, players)) {
-      endRound('complete');
+      endRound('complete', outcome.foundIds);
     }
     if (outcome.scrollToId !== null) {
       scrollToPlayer(outcome.scrollToId);
@@ -292,6 +325,10 @@ export default function MatchScreen() {
       })
     : 0;
   const clock = mode === 'timed' ? formatElapsed(elapsedMs) : null;
+  const finishPlace =
+    roundOver && bestPlace !== null && bestPlace.endedAt === liveEndedAt
+      ? placeLine(bestPlace.place)
+      : null;
   const openPlayer =
     openId === null ? undefined : players.find((entry) => entry.playerId === openId);
   const openKind =
@@ -441,7 +478,7 @@ export default function MatchScreen() {
             finishLabel={finishCopy(roundEnd)}
             found={session.foundIds.size}
             gaveUp={gaveUp}
-            message={roundOver ? null : session.message}
+            message={roundOver ? finishPlace : session.message}
             onChangeText={(input) => setGuessing({ ...session, input })}
             onFieldFocus={closeChip}
             onSubmit={() => {

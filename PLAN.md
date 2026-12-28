@@ -26,7 +26,7 @@
 | Hints | Tap empty shirt, then **Hint**. First letter of the shirt name. Unlimited hints. Hint tap costs nothing; a later find of that player awards 50 |
 | Give up | Always available. Confirm, then finished pitch. Keep earned name points. No extra penalty. No Timed bonus |
 | Scoring | 100 per full name, 50 per hinted name. Timed bonus `max(0, 800 - 4 * floor(elapsedSeconds))` only on 22/22. Unlimited shows no score |
-| Personal records | M6 keeps an overall Timed top 10. Unlimited has no top 10 |
+| Personal records | Overall Timed top 10 of every Timed run above 0, including Give up. Unlimited has no top 10. Each future game gets its own board |
 | Display name | None locally; accounts + display name only when online boards exist |
 | Positions | Formations on pitch only — **no** per-player position guessing in v1 |
 
@@ -76,7 +76,7 @@
 ┌─────────────────────────────────────────────────────────┐
 │  Mobile app (Expo)                                      │
 │  UI → game engine → name matcher → SQLite (read)        │
-│  personal_runs → local SQLite (write)                   │
+│  lineup_runs → progress.sqlite (write)                  │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -97,7 +97,7 @@
 5. Type player names in any order; forgiving matcher fills the correct slot(s).
 6. Hints: tap an empty shirt, then **Hint**, to show the first letter. A later find of that player awards 50.
 7. Give up or complete → same match screen becomes the finished pitch: full lineups, misses, Timed score. Unlimited still shows no score.
-8. Personal bests screen: Timed top 10 overall. Unlimited has no board. Each row shows match + score (+ time if useful).
+8. Personal bests screen, opened from Home: Timed top 10 overall. Unlimited has no board. Each row shows rank, match, match date, time, score, players found, hints used, and `Gave up` on unfinished rounds. The finished pitch shows the run's place when it makes the top 10.
 
 ### Name matching (v1 rules)
 Accept the shirt name, the full shown name, and extra names from `scripts/content/import/curated-names.ts`.
@@ -133,8 +133,10 @@ Accept the shirt name, the full shown name, and extra names from `scripts/conten
 - Flag or side table so re-import **does not** clobber hand fixes (names, aliases, formations).
 
 **Local player progress**
-- `runs` — mode, match_id, score, duration_ms, completed, hints_used, finished_at
-- Derive the Timed top 10 from `runs` (or maintain a trimmed table). Unlimited has no top 10.
+- `progress.sqlite`, separate from `content.sqlite`, which the app replaces on launch.
+- `lineup_runs` — mode, match_api_football_id, home_club_name, away_club_name, kickoff_utc, score, duration_ms, found_count, hints_used, finished_at
+- Every Timed run above 0 is kept. The top 10 is ordered by score, then 22/22 finishes, then shorter duration, then earlier run. Unlimited has no top 10.
+- Future games get their own runs table and top 10.
 
 **Images (post-MVP tables, same DB)**
 - `clubs.crest_*`, `stadiums` + photo paths/URLs — metadata only in SQLite.
@@ -186,8 +188,9 @@ Each milestone should end with something you can run on **simulator** and, when 
 - **Test:** full round both modes on phone APK.
 
 ### M6 — Personal bests
-- Persist runs; overall Timed top 10. Unlimited has no top 10.
-- End screen place line only when in top 10.
+- Persist Timed runs above 0; overall Timed top 10. Unlimited has no top 10.
+- Place line on the finished pitch only when in the top 10.
+- Personal bests screen, opened from Home.
 - **Test:** force a few scores; order and place line correct; survives app restart.
 
 ### M7 — UI redesign
@@ -326,7 +329,7 @@ Profiles in `eas.json`:
 
 - Exact points per player / hint / time-bonus curve: decided in M5. 100 / 50 / `max(0, 800 - 4 * seconds)`.
 - Ambiguous surname UX: decided in M4.2 (“Be more specific” above the input).
-- Whether Give up in timed mode still writes a run: decided in M5. Keep earned name points, no time bonus. Saving the run belongs to M6, and only Timed has a top 10.
+- Whether Give up in timed mode still writes a run: decided in M6. Any Timed run above 0 is saved and can make the top 10.
 ---
 
 ## Quick reference — release train
