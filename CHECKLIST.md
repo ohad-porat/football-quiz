@@ -146,9 +146,9 @@ Broken into reviewable tickets (each = branch + PR):
 
 Before the redesign (code health, separate PR):
 
-- [ ] Move the round logic (timer, guessing, hints, round end, saving) out of `src/app/lineup/[matchId].tsx` into its own hook, with no behavior change.
-- [ ] Update the Expo packages to the versions `npx expo-doctor` expects, and remove `newArchEnabled` from `app.json`.
-- [ ] **Test:** full round in both modes on the simulator.
+- [x] Move the round logic (timer, guessing, hints, round end, saving) out of `src/app/lineup/[matchId].tsx` into its own hook, with no behavior change.
+- [x] Update the Expo packages to the versions `npx expo-doctor` expects, and remove `newArchEnabled` from `app.json`.
+- [x] **Test:** full round in both modes on the simulator.
 
 Redesign:
 
