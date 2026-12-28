@@ -26,6 +26,16 @@ export default function HomeScreen() {
           <Text style={styles.ctaLabel}>Guess the Lineup</Text>
           <Text style={styles.ctaHint}>Pick a match and name the lineups</Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.cta, styles.secondary, pressed && styles.ctaPressed]}
+          onPress={() => {
+            router.push('/bests');
+          }}
+        >
+          <Text style={styles.ctaLabel}>Personal bests</Text>
+          <Text style={styles.ctaHint}>Your top 10 runs</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -68,6 +78,9 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
     paddingHorizontal: 20,
     gap: 4,
+  },
+  secondary: {
+    marginTop: 0,
   },
   ctaPressed: {
     backgroundColor: 'rgba(232, 197, 71, 0.12)',

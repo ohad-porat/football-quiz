@@ -22,6 +22,7 @@ ORDER BY s.year ASC
 const MATCH_SELECT = `
 SELECT
   m.id AS id,
+  m.api_football_id AS apiFootballId,
   m.kickoff_utc AS kickoffUtc,
   s.year AS seasonYear,
   home.name AS homeClubName,
@@ -75,6 +76,7 @@ export function listMatchesQuery(filters: MatchListFilters = {}): {
 export function mapMatch(row: MatchRow): MatchSummary {
   return {
     id: row.id,
+    apiFootballId: row.apiFootballId,
     kickoffUtc: row.kickoffUtc,
     seasonYear: row.seasonYear,
     homeClubName: row.homeClubName,

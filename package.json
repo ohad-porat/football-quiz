@@ -27,6 +27,8 @@
     "content:score-smoke": "tsx scripts/content/score-smoke.ts",
     "content:hint-smoke": "tsx scripts/content/hint-smoke.ts",
     "content:finish-smoke": "tsx scripts/content/finish-smoke.ts",
+    "content:bests-smoke": "tsx scripts/content/bests-smoke.ts",
+    "content:bests-db-smoke": "tsx scripts/content/bests-db-smoke.ts",
     "build:android:apk": "npx eas-cli build --platform android --profile preview",
     "build:android:dev": "npx eas-cli build --platform android --profile development",
     "lint": "expo lint src scripts"

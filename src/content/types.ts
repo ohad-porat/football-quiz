@@ -4,6 +4,7 @@ export type Season = {
 
 export type MatchSummary = {
   id: number;
+  apiFootballId: number;
   kickoffUtc: string | null;
   seasonYear: number;
   homeClubName: string;
@@ -19,6 +20,7 @@ export type MatchListFilters = {
 
 export type MatchRow = {
   id: number;
+  apiFootballId: number;
   kickoffUtc: string | null;
   seasonYear: number;
   homeClubName: string;
