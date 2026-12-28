@@ -7,7 +7,6 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "scheme": "footballquiz",
-    "newArchEnabled": true,
     "plugins": [
       "expo-router",
       "expo-font",
