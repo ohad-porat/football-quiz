@@ -133,11 +133,11 @@ Broken into reviewable tickets (each = branch + PR):
 - [x] Give up, confirmed Back, backgrounding, and locking end the round.
 - [x] Finished pitch shows all 22 names; misses look different.
 - [x] Remove **Reveal names**.
-- [ ] **Test:** full round both modes on phone APK.
+- [x] **Test:** full round both modes on phone APK.
 
 ### M6 — Personal bests
 
-- [ ] Persist runs; overall Timed / Unlimited top 10.
+- [ ] Persist runs; overall Timed top 10. Unlimited has no top 10.
 - [ ] End screen place line only when in top 10.
 - [ ] **Test:** force a few scores; order and place line correct; survives app restart.
 

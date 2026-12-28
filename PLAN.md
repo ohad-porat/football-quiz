@@ -108,11 +108,12 @@ Accept the shirt name, the full shown name, and extra names from `scripts/conten
 - Typos by name length: none up to 4 letters, 1 for 5–7, 2 for 8 or more. An exact match wins.
 - A guess that fits two players fills neither and asks for more detail.
 
-### Scoring (initial, tunable)
-- +N per newly correct player.
-- Timed: time bonus on completion (faster → higher), formula TBD in implementation (keep one function, easy to tweak).
-- Hint: −M points per hint (floor at 0 or allow negative — decide in milestone playtest; prefer floor at 0).
-- Unlimited: no time bonus; completion-focused.
+### Scoring (tunable in `src/lineup/score.ts`)
+- +100 per newly correct player.
+- Hint: taking one costs nothing. Finding a hinted player later awards 50.
+- Timed: on 22/22, add a time bonus of `max(0, 800 - 4 * floor(elapsedSeconds))`.
+- Give up keeps earned name points and gets no time bonus.
+- Unlimited: no time bonus and no visible score.
 
 ---
 
@@ -133,7 +134,7 @@ Accept the shirt name, the full shown name, and extra names from `scripts/conten
 
 **Local player progress**
 - `runs` — mode, match_id, score, duration_ms, completed, hints_used, finished_at
-- Derive Timed / Unlimited top 10 from `runs` (or maintain a trimmed table).
+- Derive the Timed top 10 from `runs` (or maintain a trimmed table). Unlimited has no top 10.
 
 **Images (post-MVP tables, same DB)**
 - `clubs.crest_*`, `stadiums` + photo paths/URLs — metadata only in SQLite.
@@ -185,7 +186,7 @@ Each milestone should end with something you can run on **simulator** and, when 
 - **Test:** full round both modes on phone APK.
 
 ### M6 — Personal bests
-- Persist runs; overall Timed / Unlimited top 10.
+- Persist runs; overall Timed top 10. Unlimited has no top 10.
 - End screen place line only when in top 10.
 - **Test:** force a few scores; order and place line correct; survives app restart.
 
