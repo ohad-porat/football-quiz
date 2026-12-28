@@ -144,7 +144,20 @@ Broken into reviewable tickets (each = branch + PR):
 
 ### M7 — UI redesign
 
+Before the redesign (code health, separate PR):
+
+- [ ] Move the round logic (timer, guessing, hints, round end, saving) out of `src/app/lineup/[matchId].tsx` into its own hook, with no behavior change.
+- [ ] Update the Expo packages to the versions `npx expo-doctor` expects, and remove `newArchEnabled` from `app.json`.
+- [ ] **Test:** full round in both modes on the simulator.
+
+Redesign:
+
 - [ ] Apply the later visual design across the Lineup flow. Details wait for that design.
+- [ ] Define shared buttons, text styles, and colors. Today each screen repeats its own, including hardcoded `rgba(...)` colors and font names.
+- [ ] Add a Back button to the match list, like the other screens have.
+- [ ] Give the match list's error screen a retry and a way back.
+- [ ] Show a load error on the match screen when loading fails. Today it says `Match not found.`
+- [ ] Add screen reader labels to the shirts on the pitch. Unfound shirts have none today. The label must not give away the player.
 - [ ] **Test:** the redesigned screens still run the M2–M6 flow on simulator.
 
 ### M8 — Coverage probe
