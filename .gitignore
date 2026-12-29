@@ -44,3 +44,6 @@ yarn-error.*
 # SQLite sidecars (commit assets/content.sqlite; ignore WAL)
 *.sqlite-wal
 *.sqlite-shm
+
+# M8 probe: saved API responses (hundreds of MB)
+/probe-data/

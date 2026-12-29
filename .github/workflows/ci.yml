@@ -52,6 +52,8 @@ jobs:
         run: npm run content:random-smoke
       - name: API client
         run: npm run content:api-smoke
+      - name: Coverage probe
+        run: npm run content:probe-smoke
 
   integration-tests:
     name: Integration tests
