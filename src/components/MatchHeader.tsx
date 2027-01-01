@@ -36,7 +36,10 @@ export function MatchHeader({
 }: Props) {
   const insets = useSafeAreaInsets();
   const count = `${foundIds.size}/${total}`;
-  const title = formatMatchTitle(match);
+  // Unlimited has no clock, and shows only the teams and the player count.
+  const title = formatMatchTitle(
+    clock === null ? { ...match, homeGoals: null, awayGoals: null } : match,
+  );
 
   return (
     <View style={{ paddingTop: insets.top, backgroundColor: design.background }}>
