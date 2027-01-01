@@ -112,6 +112,42 @@ JOIN clubs c ON c.id = l.club_id
 WHERE l.match_id = ?
 `;
 
+/** Shirt colors and competition for every match, for the match list. */
+export const LIST_MATCH_LOOKS_SQL = `
+SELECT
+  m.id AS matchId,
+  comp.name AS competitionName,
+  home.player_primary AS homePrimary,
+  away.player_primary AS awayPrimary
+FROM matches m
+JOIN seasons s ON s.id = m.season_id
+JOIN competitions comp ON comp.id = s.competition_id
+LEFT JOIN match_team_lineups home ON home.match_id = m.id AND home.club_id = m.home_club_id
+LEFT JOIN match_team_lineups away ON away.match_id = m.id AND away.club_id = m.away_club_id
+`;
+
+/** The games behind saved runs, by API-Football ID. */
+export function listRunGamesQuery(apiFootballIds: readonly number[]): {
+  sql: string;
+  params: number[];
+} {
+  return {
+    sql: `
+SELECT
+  m.id AS matchId,
+  m.api_football_id AS apiFootballId,
+  comp.name AS competitionName,
+  m.home_goals AS homeGoals,
+  m.away_goals AS awayGoals
+FROM matches m
+JOIN seasons s ON s.id = m.season_id
+JOIN competitions comp ON comp.id = s.competition_id
+WHERE m.api_football_id IN (${apiFootballIds.map(() => '?').join(', ')})
+`,
+    params: [...apiFootballIds],
+  };
+}
+
 export const LIST_MATCH_LINEUP_PLAYERS_SQL = `
 SELECT
   l.club_id AS clubId,

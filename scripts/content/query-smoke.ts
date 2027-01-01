@@ -8,6 +8,7 @@ import {
   countMatches,
   getMatch,
   listMatches,
+  listRunGames,
   listSeasons,
 } from './node-repository';
 
@@ -66,6 +67,16 @@ try {
   assert(first?.apiFootballId === 1208029, 'match 1 carries its API-Football ID');
 
   assert(getMatch(db, 9999) === null, 'missing match returns null');
+
+  const games = listRunGames(db, [1208029, 1]);
+  assert(games.length === 1, 'run games skip matches that are not in the content');
+  assert(games[0]?.matchId === 1, 'run game points at the match to play again');
+  assert(games[0]?.competitionName === 'Premier League', 'run game has its competition');
+  assert(
+    games[0]?.homeGoals === first?.homeGoals && games[0]?.awayGoals === first?.awayGoals,
+    'run game has the match score',
+  );
+  assert(listRunGames(db, []).length === 0, 'no runs means no games');
 
   console.log('content query smoke passed');
 } finally {

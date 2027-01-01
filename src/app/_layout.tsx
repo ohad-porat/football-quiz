@@ -1,15 +1,7 @@
-import {
-  BebasNeue_400Regular,
-  useFonts as useBebasFonts,
-} from '@expo-google-fonts/bebas-neue';
-import {
-  DMSans_400Regular,
-  DMSans_500Medium,
-  DMSans_700Bold,
-  useFonts as useDmSansFonts,
-} from '@expo-google-fonts/dm-sans';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -19,20 +11,17 @@ import {
   clearCopiedContentDatabase,
   contentDatabaseAssetId,
 } from '@/content/database';
-import { colors } from '@/theme/colors';
+import { design } from '@/theme/design';
+import { APP_FONTS } from '@/theme/fonts';
 
 export default function RootLayout() {
-  const [bebasLoaded] = useBebasFonts({ BebasNeue_400Regular });
-  const [dmSansLoaded] = useDmSansFonts({
-    DMSans_400Regular,
-    DMSans_500Medium,
-    DMSans_700Bold,
-  });
+  const [fontsLoaded, fontsError] = useFonts(APP_FONTS);
+  const fontsReady = fontsLoaded || fontsError !== null;
   const [dbError, setDbError] = useState<string | null>(null);
   const [contentReady, setContentReady] = useState(false);
 
   useEffect(() => {
-    void SystemUI.setBackgroundColorAsync(colors.pitchDeep);
+    void SystemUI.setBackgroundColorAsync(design.background);
   }, []);
 
   useEffect(() => {
@@ -55,17 +44,17 @@ export default function RootLayout() {
     };
   }, []);
 
-  if (!bebasLoaded || !dmSansLoaded || (!contentReady && !dbError)) {
+  if (!fontsReady || (!contentReady && !dbError)) {
     return (
       <View
         style={{
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.pitchDeep,
+          backgroundColor: design.background,
         }}
       >
-        <ActivityIndicator color={colors.accent} />
+        <ActivityIndicator color={design.accent} />
       </View>
     );
   }
@@ -77,11 +66,11 @@ export default function RootLayout() {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.pitchDeep,
+          backgroundColor: design.background,
           paddingHorizontal: 28,
         }}
       >
-        <Text style={{ color: colors.cream, fontFamily: 'DMSans_400Regular' }}>
+        <Text style={{ color: design.ink }}>
           Could not open quiz content.
         </Text>
       </View>
@@ -96,10 +85,11 @@ export default function RootLayout() {
         setDbError(error.message);
       }}
     >
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.pitchDeep },
+          contentStyle: { backgroundColor: design.background },
         }}
       />
     </SQLiteProvider>

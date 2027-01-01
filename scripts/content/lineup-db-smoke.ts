@@ -4,7 +4,7 @@
  */
 import { CONTENT_DB_PATH } from './paths';
 import { openContentDb } from './db';
-import { placeMatchLineups } from '../../src/lineup/place';
+import { placeMatchLineups, X_INSET } from '../../src/lineup/place';
 import { getMatchLineups, listMatches } from './node-repository';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -140,7 +140,7 @@ try {
     Math.abs((threeMin + threeMax) / 2 - 0.5) < 0.001,
     'three-player row is centered',
   );
-  assert(Math.abs(fourMin - 0.1) < 0.001 && Math.abs(fourMax - 0.9) < 0.001, 'four-player row spans the pitch');
+  assert(Math.abs(fourMin - X_INSET) < 0.001 && Math.abs(fourMax - (1 - X_INSET)) < 0.001, 'four-player row spans the pitch');
 
   const cityHold = getMatchLineups(db, 11);
   assert(cityHold !== null, 'match 11 lineups exist');
@@ -180,8 +180,8 @@ try {
   assert(
     fiveXs[0] !== undefined &&
       fiveXs[4] !== undefined &&
-      Math.abs(fiveXs[0] - 0.1) < 0.001 &&
-      Math.abs(fiveXs[4] - 0.9) < 0.001,
+      Math.abs(fiveXs[0] - X_INSET) < 0.001 &&
+      Math.abs(fiveXs[4] - (1 - X_INSET)) < 0.001,
     'five-player row spans the pitch',
   );
   const fiveBackFour = fivePlaced.home.filter((slot) => slot.row === 1);
@@ -189,8 +189,8 @@ try {
   const fiveMid = fivePlaced.home.filter((slot) => slot.row === 3);
   assert(fiveMid.length === 3, 'synthetic three-player row beside a five');
   assert(
-    Math.min(...fiveMid.map((slot) => slot.x)) > 0.1 &&
-      Math.max(...fiveMid.map((slot) => slot.x)) < 0.9,
+    Math.min(...fiveMid.map((slot) => slot.x)) > X_INSET &&
+      Math.max(...fiveMid.map((slot) => slot.x)) < 1 - X_INSET,
     'narrower row centers inside a five-player width',
   );
 

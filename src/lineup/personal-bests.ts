@@ -1,4 +1,3 @@
-import { formatMatchDate } from '../content/format';
 import type { MatchSummary } from '../content/types';
 import {
   LINEUP_PLAYER_COUNT,
@@ -8,7 +7,7 @@ import {
 } from '../progress/queries';
 import type { GameMode } from './game-mode';
 import { roundIsComplete, type RoundEnd } from './round-end';
-import { formatElapsed, roundScore } from './score';
+import { roundScore, timeBonus } from './score';
 
 export type FinishedRound = {
   mode: GameMode;
@@ -60,15 +59,18 @@ export function placeLine(place: number | null): string | null {
   return place === 1 ? 'New personal best!' : `#${place} in your top 10`;
 }
 
-export function bestRunDetails(run: LineupRun): string {
-  const parts = [formatMatchDate(run.kickoffUtc), formatElapsed(run.durationMs)];
-  if (run.foundCount < LINEUP_PLAYER_COUNT) {
-    parts.push('Gave up');
-  }
-  return parts.join(' · ');
+/** `All 22 found` or `Gave up, 15/22 found`. */
+export function runResult(run: LineupRun): string {
+  return run.foundCount === LINEUP_PLAYER_COUNT
+    ? `All ${LINEUP_PLAYER_COUNT} found`
+    : `Gave up, ${run.foundCount}/${LINEUP_PLAYER_COUNT} found`;
 }
 
-export function bestRunProgress(run: LineupRun): string {
-  const hints = run.hintsUsed === 1 ? '1 hint' : `${run.hintsUsed} hints`;
-  return `${run.foundCount}/${LINEUP_PLAYER_COUNT} players · ${hints}`;
+/** Splits a saved score. The bonus is null when the round was given up. */
+export function runPoints(run: LineupRun): { names: number; bonus: number | null } {
+  if (run.foundCount < LINEUP_PLAYER_COUNT) {
+    return { names: run.score, bonus: null };
+  }
+  const bonus = timeBonus(run.durationMs);
+  return { names: run.score - bonus, bonus };
 }

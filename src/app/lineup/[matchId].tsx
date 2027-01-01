@@ -1,276 +1,250 @@
 import { Redirect, router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
+  ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
-  Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
   type ScrollViewInstance,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EmptyState } from '@/components/EmptyState';
+import { GiveUpDialog } from '@/components/GiveUpDialog';
 import { GuessBar } from '@/components/GuessBar';
-import { PitchView } from '@/components/PitchView';
-import { formatMatchDate, formatSeasonLabel } from '@/content/format';
+import { MatchHeader } from '@/components/MatchHeader';
+import { minPitchHeight, PitchView } from '@/components/PitchView';
+import { ResultPanel } from '@/components/ResultPanel';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import type { Popup } from '@/components/ShirtPopup';
+import { useBottomSpace } from '@/components/use-bottom-space';
 import { parseGameMode } from '@/lineup/game-mode';
+import { fullPitchPoints } from '@/lineup/pitch-layout';
 import { scrollTargetFor } from '@/lineup/scroll-to-slot';
 import { useMatchRound } from '@/lineup/use-match-round';
-import { colors } from '@/theme/colors';
+import { design } from '@/theme/design';
+
+function useKeyboardShown(): boolean {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const subs = [
+      Keyboard.addListener('keyboardWillShow', () => setShown(true)),
+      Keyboard.addListener('keyboardDidShow', () => setShown(true)),
+      Keyboard.addListener('keyboardWillHide', () => setShown(false)),
+      Keyboard.addListener('keyboardDidHide', () => setShown(false)),
+    ];
+    return () => subs.forEach((sub) => sub.remove());
+  }, []);
+  return shown;
+}
 
 export default function MatchScreen() {
   const db = useSQLiteContext();
-  const { matchId, mode: modeParam } = useLocalSearchParams<{
+  const bottom = useBottomSpace();
+  const keyboardShown = useKeyboardShown();
+  const { matchId, mode: modeParam, from } = useLocalSearchParams<{
     matchId: string;
     mode?: string;
+    from?: string;
   }>();
   const mode = parseGameMode(modeParam);
+  const backLabel = from === 'bests' ? 'Back to personal bests' : 'Back to matches';
   const parsedId = Number(Array.isArray(matchId) ? matchId[0] : matchId);
   const round = useMatchRound(db, Number.isInteger(parsedId) ? parsedId : null, mode);
   const { match, lineups, placed, liveRound, roundOver, closeChip } = round;
+  const [latestId, setLatestId] = useState<number | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [area, setArea] = useState({ width: 0, height: 0 });
+  // The tallest the area has been, which is with no keyboard. The pitch keeps
+  // that size and scrolls when the keyboard covers part of it.
+  const [fullHeight, setFullHeight] = useState(0);
+  const [viewTop, setViewTop] = useState(0);
   const scrollRef = useRef<ScrollViewInstance>(null);
-  // Measurements for scrolling to a found player. A ref, so scrolling causes no re-renders.
-  const layout = useRef({
-    scrollY: 0,
-    viewHeight: 0,
-    contentHeight: 0,
-    blockTop: 0,
-    pitchTop: 0,
-    pitchHeight: 0,
-  });
-
-  const score =
-    match && match.homeGoals !== null && match.awayGoals !== null
-      ? `${match.homeGoals}–${match.awayGoals}`
-      : null;
-
-  function scrollToPlayer(playerId: number) {
-    const slot = placed
-      ? [...placed.home, ...placed.away].find((entry) => entry.playerId === playerId)
-      : undefined;
-    if (!slot) {
-      return;
-    }
-
-    const { blockTop, pitchTop, ...view } = layout.current;
-    const y = scrollTargetFor({ ...view, slotY: slot.y, pitchTop: blockTop + pitchTop });
-    if (y !== null) {
-      scrollRef.current?.scrollTo({ y, animated: true });
-    }
-  }
+  const scrollY = useRef(0);
 
   function confirmGiveUp() {
-    if (!liveRound) {
-      return;
-    }
-    closeChip();
-    Alert.alert('Give up and reveal the lineups?', undefined, [
-      { text: 'Keep playing', style: 'cancel' },
-      { text: 'Give up', style: 'destructive', onPress: round.giveUp },
-    ]);
-  }
-
-  function handleSubmit() {
-    const scrollToId = round.submit();
-    if (scrollToId !== null) {
-      scrollToPlayer(scrollToId);
+    if (liveRound) {
+      closeChip();
+      Keyboard.dismiss();
+      setAsking(true);
     }
   }
 
-  usePreventRemove(liveRound, () => {
-    confirmGiveUp();
-  });
+  usePreventRemove(liveRound, confirmGiveUp);
 
   if (!mode) {
     return <Redirect href="/lineup/mode" />;
   }
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      {/* Inside the safe area, so the bar rests on the keyboard without a second bottom inset. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          onContentSizeChange={(_, height) => {
-            layout.current.contentHeight = height;
-          }}
-          onLayout={(event) => {
-            layout.current.viewHeight = event.nativeEvent.layout.height;
-          }}
-          onScroll={(event) => {
-            layout.current.scrollY = event.nativeEvent.contentOffset.y;
-          }}
-          ref={scrollRef}
-          scrollEventThrottle={16}
-          style={styles.screen}
-        >
-          {match === undefined ? (
-            <Text style={styles.meta}>Loading match…</Text>
-          ) : match === null ? (
-            <Text style={styles.title}>Match not found.</Text>
-          ) : (
-            <Pressable
-              accessible={false}
-              onLayout={(event) => {
-                layout.current.blockTop = event.nativeEvent.layout.y;
-              }}
-              onPress={closeChip}
-              style={styles.block}
-            >
-              <Text style={styles.title}>
-                {match.homeClubName} vs {match.awayClubName}
-              </Text>
-              <Text style={styles.meta}>{formatMatchDate(match.kickoffUtc)}</Text>
-              <Text style={styles.meta}>{formatSeasonLabel(match.seasonYear)}</Text>
-              {score ? <Text style={styles.score}>{score}</Text> : null}
-              {lineups && placed ? (
-                <>
-                  <Text style={styles.sideLabel}>
-                    {lineups.away.clubName} · {lineups.away.formation ?? 'unknown formation'}
-                  </Text>
-                  <View
-                    onLayout={(event) => {
-                      layout.current.pitchTop = event.nativeEvent.layout.y;
-                      layout.current.pitchHeight = event.nativeEvent.layout.height;
-                    }}
-                  >
-                    <PitchView
-                      home={placed.home}
-                      away={placed.away}
-                      homeKits={lineups.home.kits}
-                      awayKits={lineups.away.kits}
-                      roundOver={roundOver}
-                      foundIds={round.foundIds}
-                      hintedIds={round.hintedIds}
-                      openId={round.openId}
-                      chip={round.chip}
-                      onSlotPress={round.pressSlot}
-                      onPitchPress={closeChip}
-                      onHint={round.takeHint}
-                    />
-                  </View>
-                  <Text style={styles.sideLabel}>
-                    {lineups.home.clubName} · {lineups.home.formation ?? 'unknown formation'}
-                  </Text>
-                  {!roundOver ? (
-                    <Text style={styles.hintCaption}>Tap a shirt, then Hint</Text>
-                  ) : null}
-                  {!roundOver ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={confirmGiveUp}
-                      style={({ pressed }) => [styles.reveal, pressed && styles.backPressed]}
-                    >
-                      <Text style={styles.backLabel}>Give up</Text>
-                    </Pressable>
-                  ) : null}
-                </>
-              ) : (
-                <Text style={styles.meta}>Lineups unavailable.</Text>
-              )}
-            </Pressable>
-          )}
+  if (match === undefined) {
+    return (
+      <View style={[styles.screen, { backgroundColor: design.background }]}>
+        <ActivityIndicator color={design.accent} style={styles.fill} />
+      </View>
+    );
+  }
 
-          {!liveRound ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                closeChip();
-                router.back();
-              }}
-              style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
-            >
-              <Text style={styles.backLabel}>Back to matches</Text>
-            </Pressable>
-          ) : null}
-        </ScrollView>
-        {lineups && placed ? (
-          <GuessBar
-            clock={round.clock}
-            ended={roundOver}
-            finishLabel={round.finishLabel}
-            found={round.foundIds.size}
-            gaveUp={round.gaveUp}
-            message={round.message}
-            onChangeText={round.setInput}
-            onFieldFocus={closeChip}
-            onSubmit={handleSubmit}
-            score={round.score}
-            total={round.total}
-            value={round.input}
+  if (!match || !lineups || !placed) {
+    return (
+      <View style={[styles.screen, { backgroundColor: design.background }]}>
+        <ScreenHeader title="Guess the Lineup" />
+        {round.failed ? (
+          <EmptyState
+            action="Try again"
+            art="ball"
+            onAction={round.retry}
+            text="Something went wrong opening the quiz content."
+            title="Couldn’t load the match"
           />
+        ) : (
+          <EmptyState
+            action={backLabel}
+            art="ball"
+            onAction={() => router.back()}
+            text={match ? 'This match has no lineups yet.' : 'It may have been removed.'}
+            title={match ? 'Lineups unavailable' : 'Match not found'}
+          />
+        )}
+      </View>
+    );
+  }
+
+  const pitchHeight = Math.max(fullHeight, minPitchHeight(placed));
+  const popup: Popup | null = !round.chip
+    ? null
+    : round.chip.kind === 'hint'
+      ? { kind: 'hint', scored: mode === 'timed' }
+      : round.openPlayer
+        ? { kind: 'inspect', ...round.openPlayer }
+        : null;
+
+  function handleSubmit() {
+    if (!placed || !round.input.trim()) {
+      return;
+    }
+    const playerId = round.submit();
+    setLatestId(playerId);
+    if (playerId === null) {
+      return;
+    }
+    const point = fullPitchPoints(placed).find((entry) => entry.slot.playerId === playerId);
+    const y = point
+      ? scrollTargetFor({
+          slotY: point.y,
+          pitchTop: 0,
+          pitchHeight,
+          scrollY: scrollY.current,
+          viewHeight: area.height,
+          contentHeight: pitchHeight,
+        })
+      : null;
+    if (y !== null) {
+      scrollRef.current?.scrollTo({ y, animated: true });
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[styles.screen, { backgroundColor: design.background }]}
+    >
+      <MatchHeader
+        backLabel={backLabel}
+        clock={round.clock}
+        foundIds={round.foundIds}
+        match={match}
+        onBack={() => router.back()}
+        onGiveUp={confirmGiveUp}
+        roundOver={roundOver}
+        score={round.score}
+        total={round.total}
+      />
+      <View
+        onLayout={(event) => {
+          const { width, height } = event.nativeEvent.layout;
+          const nextFull = Math.max(fullHeight, height);
+          setArea({ width, height });
+          setFullHeight(nextFull);
+          // Growing back can leave the scroll past the end.
+          const end = Math.max(0, Math.max(nextFull, minPitchHeight(placed)) - height);
+          if (scrollY.current > end) {
+            scrollRef.current?.scrollTo({ y: end, animated: false });
+          }
+        }}
+        style={styles.pitchArea}
+      >
+        {area.width > 0 ? (
+          <ScrollView
+            bounces={false}
+            keyboardShouldPersistTaps="handled"
+            onScroll={(event) => {
+              scrollY.current = event.nativeEvent.contentOffset.y;
+            }}
+            ref={scrollRef}
+            scrollEnabled={pitchHeight > area.height}
+            scrollEventThrottle={16}
+          >
+            <PitchView
+              foundIds={round.foundIds}
+              height={pitchHeight}
+              hintedIds={round.hintedIds}
+              latestId={latestId}
+              lineups={lineups}
+              onHint={round.takeHint}
+              onPitchPress={closeChip}
+              onSlotPress={(playerId) => {
+                setViewTop(scrollY.current);
+                round.pressSlot(playerId);
+              }}
+              openId={round.openId}
+              placed={placed}
+              popup={popup}
+              roundOver={roundOver}
+              viewTop={viewTop}
+              width={area.width}
+            />
+          </ScrollView>
         ) : null}
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      </View>
+      {roundOver ? (
+        <ResultPanel
+          backLabel={backLabel}
+          bonus={round.bonus}
+          bottomSpace={bottom}
+          found={round.foundIds.size}
+          headline={round.message ?? round.finishLabel ?? ''}
+          hints={round.hintedIds.size}
+          onBack={() => router.back()}
+          score={round.score}
+          total={round.total}
+        />
+      ) : (
+        <GuessBar
+          bottomSpace={keyboardShown ? 8 : bottom}
+          message={round.message}
+          onChangeText={round.setInput}
+          onFieldFocus={closeChip}
+          onSubmit={handleSubmit}
+          value={round.input}
+          wrong={round.message !== null && latestId === null}
+        />
+      )}
+      <GiveUpDialog
+        onGiveUp={() => {
+          setAsking(false);
+          round.giveUp();
+        }}
+        onKeepPlaying={() => setAsking(false)}
+        visible={asking && liveRound}
+      />
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.pitchDeep,
-  },
-  screen: {
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 32,
-    gap: 24,
-  },
-  block: {
-    gap: 8,
-  },
-  title: {
-    fontFamily: 'BebasNeue_400Regular',
-    fontSize: 40,
-    color: colors.cream,
-  },
-  meta: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 16,
-    color: colors.muted,
-  },
-  score: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 28,
-    color: colors.accent,
-  },
-  sideLabel: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 14,
-    color: colors.cream,
-    textAlign: 'center',
-  },
-  hintCaption: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
-    color: colors.muted,
-    textAlign: 'center',
-  },
-  reveal: {
-    borderWidth: 1.5,
-    borderColor: colors.accent,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  back: {
-    borderWidth: 1.5,
-    borderColor: colors.accent,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  backPressed: {
-    backgroundColor: 'rgba(232, 197, 71, 0.12)',
-  },
-  backLabel: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 16,
-    color: colors.cream,
-  },
+  screen: { flex: 1 },
+  fill: { flex: 1 },
+  pitchArea: { flex: 1, overflow: 'hidden' },
 });

@@ -2,7 +2,13 @@
  * Random picker + caption smoke.
  * Usage: npm run content:random-smoke
  */
-import { formatMatchDate, formatSeasonLabel } from '../../src/content/format';
+import {
+  formatMatchTitle,
+  formatPlayedDate,
+  formatSeasonLabel,
+  formatShortDate,
+  shortDateParts,
+} from '../../src/content/format';
 import { pickRandomMatch } from '../../src/content/random';
 import { randomPoolCaption } from '../../src/content/random-caption';
 import type { MatchSummary } from '../../src/content/types';
@@ -30,8 +36,21 @@ const arsenal = [match(3, 'Tottenham', 'Arsenal'), match(4, 'Manchester City', '
 const all = [...arsenal, match(1, 'Chelsea', 'Manchester City')];
 
 assert(formatSeasonLabel(2024) === '2024/25', 'season label');
-assert(formatMatchDate('2024-08-18T15:30:00+00:00') === '2024-08-18', 'utc date');
-assert(formatMatchDate(null) === 'Date TBC', 'missing date');
+assert(formatShortDate('2024-08-18T15:30:00+00:00') === '18 Aug 2024', 'utc date');
+assert(formatShortDate(null) === 'Date TBC', 'missing date');
+const parts = shortDateParts('2024-08-18T15:30:00+00:00');
+assert(parts?.day === '18 Aug' && parts.year === '2024', 'date split over two lines');
+assert(shortDateParts(null) === null, 'no parts without a date');
+assert(formatPlayedDate(new Date(2027, 0, 1, 23, 30).getTime()) === '1 Jan 2027', 'local played date');
+assert(
+  formatMatchTitle(match(3, 'Tottenham', 'Arsenal')).startsWith('Tottenham v Arsenal '),
+  'score comes after the teams',
+);
+assert(
+  formatMatchTitle({ ...match(3, 'Tottenham', 'Arsenal'), homeGoals: null }) ===
+    'Tottenham v Arsenal',
+  'no score when it is unknown',
+);
 
 const fromFilter = pickRandomMatch(arsenal, all, () => 0);
 assert(fromFilter?.id === 3, 'Random uses the filtered list when it has matches');

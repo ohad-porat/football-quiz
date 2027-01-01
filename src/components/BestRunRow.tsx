@@ -1,64 +1,130 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { bestRunDetails, bestRunProgress } from '@/lineup/personal-bests';
+import { AppText } from '@/components/AppText';
+import { formatShortDate, shortDateParts } from '@/content/format';
+import type { RunGame } from '@/content/types';
 import type { LineupRun } from '@/progress/queries';
-import { colors } from '@/theme/colors';
+import { design } from '@/theme/design';
 
 type BestRunRowProps = {
   rank: number;
   run: LineupRun;
+  /** Missing when the match is no longer in the quiz content. */
+  game: RunGame | undefined;
+  onPress: () => void;
 };
 
-export function BestRunRow({ rank, run }: BestRunRowProps) {
+/** The game on the left, the run's score on the right. */
+export function BestRunRow({ rank, run, game, onPress }: BestRunRowProps) {
+  const medal = design.medals[rank - 1];
+  const homeGoals = game?.homeGoals ?? null;
+  const awayGoals = game?.awayGoals ?? null;
+  const sides = [
+    { key: 'home', name: run.homeClubName, goals: homeGoals, won: (homeGoals ?? 0) >= (awayGoals ?? 0) },
+    { key: 'away', name: run.awayClubName, goals: awayGoals, won: (awayGoals ?? 0) >= (homeGoals ?? 0) },
+  ];
+  const date = shortDateParts(run.kickoffUtc);
+
   return (
-    <View style={styles.row}>
-      <Text style={styles.rank}>{rank}</Text>
-      <View style={styles.body}>
-        <Text style={styles.title}>
-          {run.homeClubName} vs {run.awayClubName}
-        </Text>
-        <Text style={styles.meta}>{bestRunDetails(run)}</Text>
-        <Text style={styles.meta}>{bestRunProgress(run)}</Text>
+    <Pressable
+      accessibilityHint="Shows the details of this run"
+      accessibilityLabel={`Number ${rank}, score ${run.score}. ${sides
+        .map((side) => `${side.name} ${side.goals ?? ''}`.trim())
+        .join(', ')}, ${formatShortDate(run.kickoffUtc)}`}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      <View style={[styles.rank, medal !== undefined && { backgroundColor: medal }]}>
+        <AppText color={medal ? design.medalInk : design.cardMuted} font="display" size={24}>
+          {rank}
+        </AppText>
       </View>
-      <Text style={styles.score}>{run.score}</Text>
-    </View>
+      <View style={styles.teams}>
+        {sides.map((side) => {
+          const color = side.won ? design.cardInk : design.cardMuted;
+          return (
+            <View key={side.key} style={styles.side}>
+              <AppText
+                adjustsFontSizeToFit
+                color={color}
+                font="strong"
+                minimumFontScale={0.7}
+                numberOfLines={1}
+                size={17}
+                style={styles.name}
+              >
+                {side.name}
+              </AppText>
+              {side.goals === null ? null : (
+                <AppText
+                  align="center"
+                  color={color}
+                  font="display"
+                  lineHeight={26}
+                  size={22}
+                  style={styles.goals}
+                >
+                  {side.goals}
+                </AppText>
+              )}
+            </View>
+          );
+        })}
+      </View>
+      <View style={styles.date}>
+        <AppText color={design.cardMuted} font="strong" lineHeight={20} numberOfLines={1} size={14}>
+          {date?.day ?? 'Date'}
+        </AppText>
+        <AppText color={design.cardMuted} font="strong" lineHeight={20} numberOfLines={1} size={14}>
+          {date?.year ?? 'TBC'}
+        </AppText>
+      </View>
+      <AppText
+        align="right"
+        color={design.cardScore}
+        font="display"
+        numberOfLines={1}
+        size={30}
+        style={styles.score}
+      >
+        {run.score}
+      </AppText>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
-    borderWidth: 1,
-    borderColor: 'rgba(242, 240, 228, 0.18)',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    minHeight: 68,
+    paddingVertical: 6,
+    paddingLeft: 8,
+    paddingRight: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    backgroundColor: design.card,
+    borderRadius: design.radius,
   },
+  pressed: { opacity: 0.8 },
   rank: {
-    width: 28,
-    fontFamily: 'BebasNeue_400Regular',
-    fontSize: 26,
-    color: colors.cream,
-    textAlign: 'center',
+    width: 32,
+    height: 32,
+    marginRight: 8,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  body: {
-    flex: 1,
-    gap: 4,
+  teams: { flex: 1 },
+  side: { height: 26, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { flex: 1 },
+  goals: { minWidth: 18 },
+  date: {
+    minWidth: 47,
+    marginLeft: 8,
+    paddingLeft: 8,
+    borderLeftWidth: 1,
+    borderColor: design.cardRule,
   },
-  title: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 16,
-    color: colors.cream,
-  },
-  meta: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
-    color: colors.muted,
-  },
-  score: {
-    fontFamily: 'BebasNeue_400Regular',
-    fontSize: 26,
-    color: colors.accent,
-  },
+  // Fixed so the dates line up from row to row.
+  score: { minWidth: 47, marginLeft: 8, fontVariant: ['tabular-nums'] },
 });

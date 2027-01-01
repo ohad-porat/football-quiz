@@ -9,6 +9,7 @@ import {
   LIST_SEASONS_SQL,
   buildMatchLineups,
   listMatchesQuery,
+  listRunGamesQuery,
   mapMatch,
   mapSeason,
 } from '../../src/content/queries';
@@ -20,6 +21,7 @@ import type {
   MatchListFilters,
   MatchRow,
   MatchSummary,
+  RunGame,
   Season,
 } from '../../src/content/types';
 
@@ -38,6 +40,11 @@ export function listMatches(
 ): MatchSummary[] {
   const { sql, params } = listMatchesQuery(filters);
   return (db.prepare(sql).all(...params) as MatchRow[]).map(mapMatch);
+}
+
+export function listRunGames(db: Database.Database, apiFootballIds: number[]): RunGame[] {
+  const { sql, params } = listRunGamesQuery(apiFootballIds);
+  return db.prepare(sql).all(...params) as RunGame[];
 }
 
 export function getMatch(db: Database.Database, id: number): MatchSummary | null {

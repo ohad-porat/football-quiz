@@ -29,6 +29,22 @@ export type MatchRow = {
   awayGoals: number | null;
 };
 
+/** What the personal bests need to know about the game behind a run. */
+export type RunGame = {
+  matchId: number;
+  apiFootballId: number;
+  competitionName: string;
+  homeGoals: number | null;
+  awayGoals: number | null;
+};
+
+export type MatchLook = {
+  matchId: number;
+  competitionName: string;
+  homePrimary: string | null;
+  awayPrimary: string | null;
+};
+
 export type LineupPlayer = {
   playerId: number;
   displayName: string;
