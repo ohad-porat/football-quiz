@@ -36,6 +36,7 @@ export function MatchHeader({
 }: Props) {
   const insets = useSafeAreaInsets();
   const count = `${foundIds.size}/${total}`;
+  const countLabel = `${foundIds.size} of ${total} found`;
   const title = formatMatchTitle(match);
 
   return (
@@ -75,17 +76,31 @@ export function MatchHeader({
             {clock}
           </AppText>
         )}
-        <View style={[styles.edge, styles.score]}>
-          {score === null ? null : (
+        <View style={[styles.edge, styles.right]}>
+          {score === null ? (
             <AppText
-              accessibilityLabel={`Score ${score}`}
-              color={design.accent}
+              accessibilityLabel={countLabel}
               font="display"
               lineHeight={46}
               size={34}
             >
-              {score}
+              {count}
             </AppText>
+          ) : (
+            <View style={styles.numbers}>
+              <AppText accessibilityLabel={countLabel} font="heavy" lineHeight={26} size={18}>
+                {count}
+              </AppText>
+              <AppText
+                accessibilityLabel={`Score ${score}`}
+                color={design.accent}
+                font="display"
+                lineHeight={46}
+                size={34}
+              >
+                {score}
+              </AppText>
+            </View>
           )}
         </View>
       </View>
@@ -98,18 +113,15 @@ export function MatchHeader({
           font="heavy"
           lineHeight={26}
           numberOfLines={2}
-          size={18}
+          size={17}
           style={styles.title}
         >
           {title}
         </AppText>
-        <AppText font="heavy" lineHeight={26} size={18}>
-          {count}
+        <AppText color={design.muted} font="strong" lineHeight={26} size={14}>
+          {formatShortDate(match.kickoffUtc)}
         </AppText>
       </View>
-      <AppText color={design.muted} font="strong" lineHeight={20} size={14} style={styles.date}>
-        {formatShortDate(match.kickoffUtc)}
-      </AppText>
       <View style={styles.progress}>
         {Array.from({ length: total }, (_, index) => (
           <View
@@ -128,7 +140,8 @@ export function MatchHeader({
 const styles = StyleSheet.create({
   top: { height: 44, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' },
   edge: { flex: 1, alignItems: 'flex-start', justifyContent: 'center' },
-  score: { alignItems: 'flex-end' },
+  right: { alignItems: 'flex-end' },
+  numbers: { flexDirection: 'row', alignItems: 'baseline', gap: 22 },
   // The height is set because the row would otherwise squash it to fit.
   clock: { height: CLOCK_LINE, fontVariant: ['tabular-nums'] },
   back: { width: 44, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
@@ -146,10 +159,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 10,
   },
   title: { flexShrink: 1 },
-  date: { marginHorizontal: 16, marginBottom: 2 },
   progress: { height: 5, marginTop: 2, marginBottom: 5, marginHorizontal: 16, flexDirection: 'row', gap: 2 },
   segment: { flex: 1 },
 });
