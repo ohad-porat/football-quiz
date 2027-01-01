@@ -63,16 +63,18 @@ export function MatchHeader({
             </Pressable>
           )}
         </View>
-        <AppText
-          align="center"
-          allowFontScaling={false}
-          font="display"
-          lineHeight={CLOCK_LINE}
-          size={40}
-          style={styles.clock}
-        >
-          {clock ?? count}
-        </AppText>
+        {clock === null ? null : (
+          <AppText
+            align="center"
+            allowFontScaling={false}
+            font="display"
+            lineHeight={CLOCK_LINE}
+            size={40}
+            style={styles.clock}
+          >
+            {clock}
+          </AppText>
+        )}
         <View style={[styles.edge, styles.score]}>
           {score === null ? null : (
             <AppText
@@ -87,24 +89,23 @@ export function MatchHeader({
           )}
         </View>
       </View>
-      <View style={[styles.info, clock === null && styles.infoCentered]}>
+      <View style={styles.info}>
+        {/* No adjustsFontSizeToFit: Android ignores its minimum scale and can
+            shrink a line with a set height until it is unreadable. A title too
+            long for a narrow phone wraps instead. */}
         <AppText
           accessibilityRole="header"
-          adjustsFontSizeToFit
           font="heavy"
           lineHeight={26}
-          minimumFontScale={0.75}
-          numberOfLines={1}
+          numberOfLines={2}
           size={18}
           style={styles.title}
         >
           {title}
         </AppText>
-        {clock === null ? null : (
-          <AppText font="heavy" lineHeight={26} size={18}>
-            {count}
-          </AppText>
-        )}
+        <AppText font="heavy" lineHeight={26} size={18}>
+          {count}
+        </AppText>
       </View>
       <View style={styles.progress}>
         {Array.from({ length: total }, (_, index) => (
@@ -138,14 +139,13 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.8 },
   info: {
-    height: 26,
+    minHeight: 26,
     paddingHorizontal: 16,
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 12,
   },
   title: { flexShrink: 1 },
-  infoCentered: { justifyContent: 'center' },
   progress: { height: 5, marginTop: 2, marginBottom: 5, marginHorizontal: 16, flexDirection: 'row', gap: 2 },
   segment: { flex: 1 },
 });

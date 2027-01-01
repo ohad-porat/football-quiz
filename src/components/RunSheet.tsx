@@ -51,9 +51,6 @@ export function RunSheet({ visible, rank, run, game, onPlayAgain, onClose }: Pro
       visible={visible}
     >
       <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
-        <AppText accessibilityRole="header" color={design.cardMuted} font="heavy" size={15}>
-          The game
-        </AppText>
         <AppText color={design.sheetInk} font="heavy" size={20}>
           {formatMatchTitle({
             homeClubName: run.homeClubName,
@@ -65,25 +62,18 @@ export function RunSheet({ visible, rank, run, game, onPlayAgain, onClose }: Pro
         <AppText color={design.cardMuted} font="strong" size={16}>
           {game ? `${game.competitionName}, ${date}` : date}
         </AppText>
-        <AppText
-          accessibilityRole="header"
-          color={design.cardMuted}
-          font="heavy"
-          size={15}
-          style={styles.runHeading}
-        >
-          Your run
-        </AppText>
-        {facts.map((fact) => (
-          <View accessible key={fact.label} style={styles.fact}>
-            <AppText color={design.cardMuted} font="strong" size={16}>
-              {fact.label}
-            </AppText>
-            <AppText align="right" color={design.sheetInk} font="heavy" size={16} style={styles.value}>
-              {fact.value}
-            </AppText>
-          </View>
-        ))}
+        <View style={styles.facts}>
+          {facts.map((fact) => (
+            <View accessible key={fact.label} style={styles.fact}>
+              <AppText color={design.cardMuted} font="strong" size={16}>
+                {fact.label}
+              </AppText>
+              <AppText align="right" color={design.sheetInk} font="heavy" size={16} style={styles.value}>
+                {fact.value}
+              </AppText>
+            </View>
+          ))}
+        </View>
       </ScrollView>
       {game ? (
         <AppButton
@@ -99,7 +89,7 @@ export function RunSheet({ visible, rank, run, game, onPlayAgain, onClose }: Pro
 const styles = StyleSheet.create({
   scroll: { flexShrink: 1 },
   content: { paddingHorizontal: 10 },
-  runHeading: { marginTop: 18 },
+  facts: { marginTop: 10 },
   fact: {
     minHeight: 38,
     flexDirection: 'row',
