@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
-import { formatMatchTitle } from '@/content/format';
+import { formatMatchTitle, formatShortDate } from '@/content/format';
 import type { MatchSummary } from '@/content/types';
 import { design } from '@/theme/design';
 
@@ -107,6 +107,9 @@ export function MatchHeader({
           {count}
         </AppText>
       </View>
+      <AppText color={design.muted} font="strong" lineHeight={20} size={14} style={styles.date}>
+        {formatShortDate(match.kickoffUtc)}
+      </AppText>
       <View style={styles.progress}>
         {Array.from({ length: total }, (_, index) => (
           <View
@@ -146,6 +149,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: { flexShrink: 1 },
+  date: { marginHorizontal: 16, marginBottom: 2 },
   progress: { height: 5, marginTop: 2, marginBottom: 5, marginHorizontal: 16, flexDirection: 'row', gap: 2 },
   segment: { flex: 1 },
 });
