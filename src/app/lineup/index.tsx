@@ -1,117 +1,98 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, FlatList, Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { AppButton } from '@/components/AppButton';
+import { AppText } from '@/components/AppText';
+import { EmptyState } from '@/components/EmptyState';
+import { Icon } from '@/components/Icon';
 import { MatchRow } from '@/components/MatchRow';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SeasonSheet } from '@/components/SeasonSheet';
+import { useBottomSpace } from '@/components/use-bottom-space';
 import { formatSeasonLabel } from '@/content/format';
-import { hasActiveFilter, pickRandomMatch } from '@/content/random';
-import { randomPoolCaption } from '@/content/random-caption';
-import { countMatches, listMatches, listSeasons } from '@/content/repository';
-import type { MatchSummary, Season } from '@/content/types';
+import { pickRandomMatch } from '@/content/random';
+import { listMatches, listMatchLooks, listSeasons } from '@/content/repository';
+import type { MatchLook, MatchSummary, Season } from '@/content/types';
 import { parseGameMode } from '@/lineup/game-mode';
-import { colors } from '@/theme/colors';
+import { design } from '@/theme/design';
 
 export default function LineupPickerScreen() {
   const db = useSQLiteContext();
+  const bottom = useBottomSpace();
   const { mode: modeParam } = useLocalSearchParams<{ mode?: string }>();
   const mode = parseGameMode(modeParam);
   const [teamQuery, setTeamQuery] = useState('');
   const [seasonYear, setSeasonYear] = useState<number | undefined>(undefined);
   const [seasons, setSeasons] = useState<Season[]>([]);
-  const [matches, setMatches] = useState<MatchSummary[]>([]);
-  const [importedCount, setImportedCount] = useState(0);
-  const [matchesLoaded, setMatchesLoaded] = useState(false);
-  const [poolLoaded, setPoolLoaded] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [looks, setLooks] = useState<ReadonlyMap<number, MatchLook> | null>(null);
+  const [matches, setMatches] = useState<MatchSummary[] | null>(null);
+  const [choosingSeason, setChoosingSeason] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-  const filters = useMemo(
-    () => ({
-      teamQuery,
-      seasonYear,
-    }),
-    [teamQuery, seasonYear],
-  );
+  const filters = useMemo(() => ({ teamQuery, seasonYear }), [teamQuery, seasonYear]);
 
   useEffect(() => {
     let cancelled = false;
-
-    void Promise.all([listSeasons(db), countMatches(db)])
-      .then(([nextSeasons, nextCount]) => {
+    void Promise.all([listSeasons(db), listMatchLooks(db)])
+      .then(([nextSeasons, nextLooks]) => {
         if (!cancelled) {
-          setSeasons(nextSeasons);
-          setImportedCount(nextCount);
-          setPoolLoaded(true);
+          setSeasons([...nextSeasons].reverse());
+          setLooks(nextLooks);
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setError('Could not open quiz content.');
+          setFailed(true);
         }
       });
-
     return () => {
       cancelled = true;
     };
-  }, [db]);
+  }, [db, attempt]);
 
   useEffect(() => {
     let cancelled = false;
-
     void listMatches(db, filters)
       .then((rows) => {
         if (!cancelled) {
-          setMatches(rows);
-          setMatchesLoaded(true);
+          // Newest first.
+          setMatches([...rows].reverse());
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setError('Could not open quiz content.');
+          setFailed(true);
         }
       });
-
     return () => {
       cancelled = true;
     };
-  }, [db, filters]);
+  }, [db, filters, attempt]);
 
-  const ready = matchesLoaded && poolLoaded;
-  const caption = ready
-    ? randomPoolCaption({
-        hasFilter: hasActiveFilter(filters),
-        filteredCount: matches.length,
-        importedCount,
-      })
-    : 'Loading matches…';
+  const ready = matches !== null && looks !== null;
+  const canPickRandom = ready && matches.length > 0;
 
-  async function openRandom() {
-    if (!mode) {
-      return;
-    }
-
-    try {
-      const filtered = await listMatches(db, filters);
-      const allImported = await listMatches(db);
-      const picked = pickRandomMatch(filtered, allImported);
-      if (!picked) {
-        return;
-      }
-
+  function openMatch(matchId: number) {
+    if (mode) {
+      Keyboard.dismiss();
       router.push({
         pathname: '/lineup/[matchId]',
-        params: { matchId: String(picked.id), mode },
+        params: { matchId: String(matchId), mode },
       });
+    }
+  }
+
+  async function openRandom() {
+    try {
+      const picked = pickRandomMatch(await listMatches(db, filters));
+      if (picked) {
+        openMatch(picked.id);
+      }
     } catch {
-      setError('Could not open quiz content.');
+      setFailed(true);
     }
   }
 
@@ -119,159 +100,160 @@ export default function LineupPickerScreen() {
     return <Redirect href="/lineup/mode" />;
   }
 
-  if (error) {
+  if (failed) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <Text style={styles.error}>{error}</Text>
-      </SafeAreaView>
+      <View style={[styles.screen, { backgroundColor: design.background }]}>
+        <ScreenHeader title="Pick a match" />
+        <EmptyState
+          action="Try again"
+          art="ball"
+          onAction={() => {
+            setFailed(false);
+            setAttempt((count) => count + 1);
+          }}
+          text="Something went wrong opening the quiz content."
+          title="Couldn’t load the matches"
+        />
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <Text style={styles.heading}>Pick a match</Text>
-
-      <TextInput
-        value={teamQuery}
-        onChangeText={setTeamQuery}
-        placeholder="Search team"
-        placeholderTextColor={colors.muted}
-        autoCapitalize="none"
-        autoCorrect={false}
-        style={styles.input}
-      />
-
-      <View style={styles.seasons}>
-        <Pressable
-          onPress={() => setSeasonYear(undefined)}
-          style={[styles.chip, seasonYear === undefined && styles.chipActive]}
-        >
-          <Text style={styles.chipLabel}>All</Text>
-        </Pressable>
-        {seasons.map((season) => (
-          <Pressable
-            key={season.year}
-            onPress={() => setSeasonYear(season.year)}
-            style={[styles.chip, seasonYear === season.year && styles.chipActive]}
-          >
-            <Text style={styles.chipLabel}>{formatSeasonLabel(season.year)}</Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <Pressable
-        accessibilityRole="button"
-        disabled={!ready}
-        onPress={() => {
-          void openRandom();
-        }}
-        style={({ pressed }) => [styles.random, pressed && styles.randomPressed]}
-      >
-        <Text style={styles.randomLabel}>Random</Text>
-      </Pressable>
-      <Text style={styles.caption}>{caption}</Text>
-
-      <FlatList
-        data={matches}
-        keyExtractor={(item) => String(item.id)}
-        style={styles.listView}
-        contentContainerStyle={styles.list}
-        keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={
-          <Text style={styles.empty}>
-            {matchesLoaded ? 'No matches found.' : 'Loading matches…'}
-          </Text>
-        }
-        renderItem={({ item }) => (
-          <MatchRow
-            match={item}
-            onPress={() =>
-              router.push({
-                pathname: '/lineup/[matchId]',
-                params: { matchId: String(item.id), mode },
-              })
-            }
+    <View style={[styles.screen, { backgroundColor: design.background }]}>
+      <ScreenHeader title="Pick a match" />
+      <View style={styles.controls}>
+        <View style={styles.search}>
+          <TextInput
+            accessibilityLabel="Search team"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardAppearance="light"
+            maxFontSizeMultiplier={1.2}
+            onChangeText={setTeamQuery}
+            placeholder="Search team"
+            placeholderTextColor={design.placeholder}
+            returnKeyType="search"
+            style={[
+              styles.input,
+              {
+                backgroundColor: design.field,
+                borderRadius: design.radius,
+                color: design.fieldInk,
+                fontFamily: design.fonts.strong,
+              },
+            ]}
+            value={teamQuery}
           />
-        )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canPickRandom }}
+            disabled={!canPickRandom}
+            onPress={() => {
+              void openRandom();
+            }}
+            style={({ pressed }) => [
+              styles.random,
+              { backgroundColor: design.primary, borderRadius: design.radius },
+              pressed && styles.pressed,
+              !canPickRandom && styles.disabled,
+            ]}
+          >
+            <Icon color={design.primaryInk} name="random" size={18} />
+            <AppText color={design.primaryInk} font="heavy" size={16}>
+              Random
+            </AppText>
+          </Pressable>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            Keyboard.dismiss();
+            setChoosingSeason(true);
+          }}
+          style={({ pressed }) => [
+            styles.filter,
+            { backgroundColor: design.secondary, borderRadius: design.radius },
+            pressed && styles.pressed,
+          ]}
+        >
+          <AppText color={design.secondaryInk} font="heavy" size={16}>
+            {seasonYear === undefined ? 'All seasons' : formatSeasonLabel(seasonYear)}
+          </AppText>
+          <Icon color={design.secondaryInk} name="down" size={18} />
+        </Pressable>
+      </View>
+      {!ready ? (
+        <ActivityIndicator color={design.accent} style={styles.fill} />
+      ) : (
+        <FlatList
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={[
+            styles.list,
+            { paddingBottom: bottom + 8 },
+          ]}
+          data={matches}
+          keyExtractor={(item) => String(item.id)}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <AppText align="center" font="display" size={32}>
+                No matches found
+              </AppText>
+              <AppButton
+                kind="secondary"
+                label={teamQuery.trim() ? 'Clear search' : 'Show all seasons'}
+                onPress={() => {
+                  setTeamQuery('');
+                  setSeasonYear(undefined);
+                }}
+              />
+            </View>
+          }
+          renderItem={({ item }) => (
+            <MatchRow
+              look={looks.get(item.id)}
+              match={item}
+              onPress={() => openMatch(item.id)}
+            />
+          )}
+        />
+      )}
+      <SeasonSheet
+        onClose={() => setChoosingSeason(false)}
+        onSelect={(year) => {
+          setSeasonYear(year);
+          setChoosingSeason(false);
+        }}
+        seasons={seasons}
+        selected={seasonYear}
+        visible={choosingSeason}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.pitchDeep,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    gap: 12,
-  },
-  heading: {
-    fontFamily: 'BebasNeue_400Regular',
-    fontSize: 40,
-    color: colors.cream,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: 'rgba(242, 240, 228, 0.24)',
-    color: colors.cream,
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  seasons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  chip: {
-    borderWidth: 1,
-    borderColor: 'rgba(242, 240, 228, 0.24)',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  chipActive: {
-    borderColor: colors.accent,
-  },
-  chipLabel: {
-    fontFamily: 'DMSans_500Medium',
-    color: colors.cream,
-  },
+  screen: { flex: 1 },
+  fill: { flex: 1 },
+  controls: { paddingHorizontal: 16, paddingBottom: 14, gap: 10 },
+  search: { flexDirection: 'row', gap: 8 },
+  input: { flex: 1, height: 46, paddingHorizontal: 14, fontSize: 17 },
   random: {
-    borderWidth: 1.5,
-    borderColor: colors.accent,
-    paddingVertical: 14,
+    height: 46,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 7,
   },
-  randomPressed: {
-    backgroundColor: 'rgba(232, 197, 71, 0.12)',
+  filter: {
+    minHeight: 44,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  randomLabel: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 16,
-    color: colors.cream,
-  },
-  caption: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
-    color: colors.muted,
-  },
-  listView: {
-    flex: 1,
-  },
-  list: {
-    gap: 10,
-    paddingBottom: 24,
-  },
-  empty: {
-    fontFamily: 'DMSans_400Regular',
-    color: colors.muted,
-    paddingVertical: 12,
-  },
-  error: {
-    fontFamily: 'DMSans_400Regular',
-    color: colors.cream,
-    padding: 20,
-  },
+  pressed: { opacity: 0.8 },
+  disabled: { opacity: 0.45 },
+  list: { paddingHorizontal: 16, gap: 8 },
+  empty: { alignItems: 'center', gap: 16, paddingTop: 90 },
 });

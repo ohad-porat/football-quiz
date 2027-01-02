@@ -8,17 +8,19 @@ const SHIRT_PATH =
 type Props = {
   fill: string;
   border: string;
+  size?: number;
+  opacity?: number;
 };
 
-export function Shirt({ fill, border }: Props) {
+export function Shirt({ fill, border, size = 24, opacity = 1 }: Props) {
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24">
+    <Svg height={size} opacity={opacity} viewBox="0 0 24 24" width={size}>
       <Path
         d={SHIRT_PATH}
         fill={fill}
         stroke={border}
-        strokeWidth={1.2}
         strokeLinejoin="round"
+        strokeWidth={1.2}
       />
     </Svg>
   );

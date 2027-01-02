@@ -1,7 +1,6 @@
 import type Database from 'better-sqlite3';
 
 import {
-  COUNT_MATCHES_SQL,
   GET_MATCH_CLUB_IDS_SQL,
   GET_MATCH_SQL,
   LIST_MATCH_LINEUP_PLAYERS_SQL,
@@ -9,6 +8,7 @@ import {
   LIST_SEASONS_SQL,
   buildMatchLineups,
   listMatchesQuery,
+  listRunGamesQuery,
   mapMatch,
   mapSeason,
 } from '../../src/content/queries';
@@ -20,13 +20,9 @@ import type {
   MatchListFilters,
   MatchRow,
   MatchSummary,
+  RunGame,
   Season,
 } from '../../src/content/types';
-
-export function countMatches(db: Database.Database): number {
-  const row = db.prepare(COUNT_MATCHES_SQL).get() as { count: number };
-  return row.count;
-}
 
 export function listSeasons(db: Database.Database): Season[] {
   return (db.prepare(LIST_SEASONS_SQL).all() as { year: number }[]).map(mapSeason);
@@ -38,6 +34,11 @@ export function listMatches(
 ): MatchSummary[] {
   const { sql, params } = listMatchesQuery(filters);
   return (db.prepare(sql).all(...params) as MatchRow[]).map(mapMatch);
+}
+
+export function listRunGames(db: Database.Database, apiFootballIds: number[]): RunGame[] {
+  const { sql, params } = listRunGamesQuery(apiFootballIds);
+  return db.prepare(sql).all(...params) as RunGame[];
 }
 
 export function getMatch(db: Database.Database, id: number): MatchSummary | null {

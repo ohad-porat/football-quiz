@@ -4,10 +4,11 @@
  */
 import type { MatchSummary } from '../../src/content/types';
 import {
-  bestRunDetails,
-  bestRunProgress,
   buildLineupRun,
   placeLine,
+  runHints,
+  runPoints,
+  runResult,
   type FinishedRound,
 } from '../../src/lineup/personal-bests';
 
@@ -81,26 +82,35 @@ assert(placeLine(10) === '#10 in your top 10', '#10 copy');
 assert(placeLine(11) === null, 'outside the top 10 has no copy');
 assert(placeLine(null) === null, 'no place has no copy');
 
-assert(
-  bestRunDetails({ id: 1, ...finished }) === '2024-08-18 · 2:00',
-  'finished row details',
-);
-assert(
-  bestRunDetails({ id: 2, ...gaveUp }) === '2024-08-18 · 2:00 · Gave up',
-  'Give up row details',
-);
+const savedFinished = { id: 1, ...finished };
+const savedGaveUp = { id: 2, ...gaveUp };
+assert(runResult(savedFinished) === 'All 22 found', 'finished result');
+assert(runResult(savedGaveUp) === 'Gave up, 5/22 found', 'Give up result');
 
-assert(
-  bestRunProgress({ id: 1, ...finished }) === '22/22 players · 0 hints',
-  'finished row progress',
+const finishedPoints = runPoints(savedFinished);
+assert(finishedPoints.names === 2200, `22 full names, got ${finishedPoints.names}`);
+assert(finishedPoints.bonus === 320, `bonus for 2:00, got ${finishedPoints.bonus}`);
+
+const hinted = buildLineupRun(round({ hintedIds: new Set([1]), endedAt: 10_000 + 600_000 }));
+assert(hinted !== null, 'a slow finished round is saved');
+const hintedPoints = runPoints({ id: 3, ...hinted });
+assert(hintedPoints.names === 2150, 'a hinted name is worth half');
+assert(hintedPoints.bonus === 0, 'a slow finish shows a bonus of 0');
+
+const gaveUpPoints = runPoints(savedGaveUp);
+assert(gaveUpPoints.names === 450, 'Give up keeps its name points');
+assert(gaveUpPoints.bonus === null, 'Give up has no bonus');
+
+assert(runHints(savedFinished) === '0 taken, 0 found', 'no hints');
+assert(runHints({ id: 3, ...hinted }) === '1 taken, 1 found', 'a finished round found every hint');
+const mostlyUnfound = buildLineupRun(
+  round({
+    foundIds: players(9),
+    hintedIds: new Set([9, 10, 11, 12, 13, 14, 15, 16, 17, 18]),
+    end: 'gave-up',
+  }),
 );
-assert(
-  bestRunProgress({ id: 2, ...gaveUp }) === '5/22 players · 2 hints',
-  'Give up row progress',
-);
-assert(
-  bestRunProgress({ id: 3, ...gaveUp, hintsUsed: 1 }) === '5/22 players · 1 hint',
-  'one hint is singular',
-);
+assert(mostlyUnfound !== null && mostlyUnfound.score === 850, 'only the hinted find costs points');
+assert(runHints({ id: 4, ...mostlyUnfound }) === '10 taken, 1 found', 'hints on unfound players');
 
 console.log('content bests smoke passed');

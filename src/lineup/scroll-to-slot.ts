@@ -1,6 +1,6 @@
-/** How far a slot reaches from its anchor: the shirt above, shirt and two name lines below. */
-const SLOT_ABOVE = 12;
-const SLOT_BELOW = 36;
+/** How far a slot, shirt and name together, reaches from its center. */
+const SLOT_ABOVE = 28;
+const SLOT_BELOW = 28;
 
 export type SlotView = {
   /** Slot position down the pitch, 0 to 1. */

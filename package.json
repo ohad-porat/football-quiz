@@ -37,8 +37,9 @@
     "lint": "expo lint src scripts"
   },
   "dependencies": {
-    "@expo-google-fonts/bebas-neue": "^0.4.1",
-    "@expo-google-fonts/dm-sans": "^0.4.2",
+    "@expo-google-fonts/alfa-slab-one": "^0.4.1",
+    "@expo-google-fonts/saira-extra-condensed": "^0.4.2",
+    "@expo-google-fonts/saira-semi-condensed": "^0.4.2",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",

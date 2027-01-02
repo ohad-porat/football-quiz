@@ -1,98 +1,108 @@
-import { router } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SvgXml } from 'react-native-svg';
 
-import { colors } from '@/theme/colors';
+import { AppText } from '@/components/AppText';
+import { ArtCard } from '@/components/ArtCard';
+import { Icon } from '@/components/Icon';
+import { useBottomSpace } from '@/components/use-bottom-space';
+import { listTopLineupRuns } from '@/progress/repository';
+import { HERO_ART, LINEUP_ART } from '@/theme/art';
+import { design } from '@/theme/design';
+
+/** The drawings leave this much room for the status bar. */
+const ART_TOP = 54;
 
 export default function HomeScreen() {
-  return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar style="light" />
-      <View style={styles.backdrop} />
-      <View style={styles.content}>
-        <Text style={styles.brand}>The Great Football Quiz</Text>
-        <Text style={styles.tagline}>
-          Name the lineups. Know the game. Offline and ready when you are.
-        </Text>
+  const insets = useSafeAreaInsets();
+  const bottom = useBottomSpace();
+  const { width } = useWindowDimensions();
+  const [best, setBest] = useState<number | null>(null);
+  const scale = width / 390;
 
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      void listTopLineupRuns()
+        .then((runs) => {
+          if (!cancelled) {
+            setBest(runs[0]?.score ?? null);
+          }
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }, []),
+  );
+
+  return (
+    <View style={[styles.screen, { backgroundColor: design.background }]}>
+      <View pointerEvents="none" style={[styles.hero, { top: Math.min(0, insets.top - ART_TOP) }]}>
+        <SvgXml height={500 * scale} width={width} xml={HERO_ART} />
+      </View>
+      <AppText
+        accessibilityRole="header"
+        allowFontScaling={false}
+        font="title"
+        lineHeight={47 * scale}
+        size={45 * scale}
+        style={{
+          marginTop: insets.top + 8,
+          marginHorizontal: 20 * scale,
+          width: 280 * scale,
+        }}
+      >
+        The Great Football Quiz
+      </AppText>
+      <View style={[styles.actions, { bottom: bottom + 6 }]}>
+        <ArtCard
+          art={LINEUP_ART}
+          artHeight={212}
+          label="Guess the Lineup"
+          onPress={() => router.push('/lineup/mode')}
+        />
         <Pressable
           accessibilityRole="button"
-          style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
-          onPress={() => {
-            router.push('/lineup/mode');
-          }}
+          onPress={() => router.push('/bests')}
+          style={({ pressed }) => [
+            styles.best,
+            pressed && styles.pressed,
+          ]}
         >
-          <Text style={styles.ctaLabel}>Guess the Lineup</Text>
-          <Text style={styles.ctaHint}>Pick a match and name the lineups</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.cta, styles.secondary, pressed && styles.ctaPressed]}
-          onPress={() => {
-            router.push('/bests');
-          }}
-        >
-          <Text style={styles.ctaLabel}>Personal bests</Text>
-          <Text style={styles.ctaHint}>Your top 10 runs</Text>
+          <AppText color={design.secondaryInk} font="heavy" size={18}>
+            {best === null ? 'Personal bests' : 'Personal best'}
+          </AppText>
+          <View style={styles.bestScore}>
+            {best === null ? null : (
+              <AppText color={design.accent} font="display" size={27}>
+                {best}
+              </AppText>
+            )}
+            <Icon color={design.secondaryInk} name="forward" size={20} />
+          </View>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.pitchDeep,
+  screen: { flex: 1 },
+  hero: { position: 'absolute', left: 0 },
+  actions: { position: 'absolute', left: 20, right: 20, gap: 16 },
+  best: {
+    minHeight: 54,
+    borderRadius: design.radius + 2,
+    backgroundColor: design.secondary,
+    paddingLeft: 18,
+    paddingRight: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: colors.pitchMid,
-    opacity: 0.35,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-    gap: 20,
-  },
-  brand: {
-    fontFamily: 'BebasNeue_400Regular',
-    fontSize: 56,
-    lineHeight: 58,
-    color: colors.cream,
-    letterSpacing: 1,
-  },
-  tagline: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 17,
-    lineHeight: 26,
-    color: colors.muted,
-    maxWidth: 320,
-  },
-  cta: {
-    marginTop: 12,
-    borderWidth: 1.5,
-    borderColor: colors.accent,
-    paddingVertical: 18,
-    paddingHorizontal: 20,
-    gap: 4,
-  },
-  secondary: {
-    marginTop: 0,
-  },
-  ctaPressed: {
-    backgroundColor: 'rgba(232, 197, 71, 0.12)',
-  },
-  ctaLabel: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 18,
-    color: colors.cream,
-  },
-  ctaHint: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
-    color: colors.muted,
-  },
+  bestScore: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pressed: { opacity: 0.8 },
 });

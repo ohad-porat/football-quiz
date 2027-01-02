@@ -152,13 +152,13 @@ Before the redesign (code health, separate PR):
 
 Redesign:
 
-- [ ] Apply the later visual design across the Lineup flow. Details wait for that design.
-- [ ] Define shared buttons, text styles, and colors. Today each screen repeats its own, including hardcoded `rgba(...)` colors and font names.
-- [ ] Add a Back button to the match list, like the other screens have.
-- [ ] Give the match list's error screen a retry and a way back.
-- [ ] Show a load error on the match screen when loading fails. Today it says `Match not found.`
-- [ ] Add screen reader labels to the shirts on the pitch. Unfound shirts have none today. The label must not give away the player.
-- [ ] **Test:** the redesigned screens still run the M2–M6 flow on simulator.
+- [x] Apply the new visual design across the Lineup flow.
+- [x] Define shared buttons, text styles, and colors. Today each screen repeats its own, including hardcoded `rgba(...)` colors and font names.
+- [x] Add a Back button to the match list, like the other screens have.
+- [x] Give the match list's error screen a retry and a way back.
+- [x] Show a load error on the match screen when loading fails. Today it says `Match not found.`
+- [x] Add screen reader labels to the shirts on the pitch. Unfound shirts have none today. The label must not give away the player.
+- [x] **Test:** the redesigned screens still run the M2–M6 flow, tested on an Android phone.
 
 ### M8 — Coverage probe
 
@@ -178,6 +178,7 @@ Redesign:
 - [ ] Flag matches whose two sides are the same or too close, and review only those matches.
 - [ ] Keep reviewed match kits behind `kit_curated` so a re-import cannot restore a clash.
 - [ ] Keep hand fixes (names, aliases, formations, kits, and lineup starters, positions, and shirt numbers) in repo files that every import applies, so they survive a re-import or a database rebuild.
+- [ ] Check that the longest player and club names stay readable on an Android phone, on the pitch and in personal bests. Android ignores `minimumFontScale`, so long names can shrink too far.
 - [ ] Measure shipped DB size. Update snapshot checks with the larger DB: expected counts, clubs, seasons, and spot-check fixtures.
 - [ ] **Test:** re-import stays idempotent; validation fails a shipped clash; kits stay distinct; picker can filter by league and season.
 

@@ -17,7 +17,7 @@ import {
 import { buildLineupRun, placeLine } from '@/lineup/personal-bests';
 import { placeMatchLineups } from '@/lineup/place';
 import { finishCopy, roundHasEnded, roundIsComplete, type RoundEnd } from '@/lineup/round-end';
-import { formatElapsed, nowMs, roundScore } from '@/lineup/score';
+import { formatElapsed, nowMs, roundScore, timeBonus } from '@/lineup/score';
 import type { PlacedMatch } from '@/lineup/types';
 import { openProgressDatabase } from '@/progress/database';
 import { saveLineupRun } from '@/progress/repository';
@@ -29,6 +29,7 @@ type LoadedMatch = {
   match: MatchSummary | null;
   lineups: MatchLineups | null;
   placed: PlacedMatch | null;
+  failed: boolean;
 };
 
 type Guessing = {
@@ -46,6 +47,7 @@ const NOTHING_GUESSED = { foundIds: new Set<number>(), input: '', message: null 
  */
 export function useMatchRound(db: SQLiteDatabase, matchId: number | null, mode: GameMode | null) {
   const [loaded, setLoaded] = useState<LoadedMatch | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [guessing, setGuessing] = useState<Guessing | null>(null);
   const session = guessing?.id === matchId ? guessing : { id: matchId, ...NOTHING_GUESSED };
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -81,7 +83,7 @@ export function useMatchRound(db: SQLiteDatabase, matchId: number | null, mode: 
       .then(([match, lineups]) => {
         if (!cancelled) {
           const placed = lineups ? placeMatchLineups(lineups) : null;
-          setLoaded({ id: matchId, match, lineups, placed });
+          setLoaded({ id: matchId, match, lineups, placed, failed: false });
           if (placed) {
             const stamp = nowMs();
             setStartedAt(stamp);
@@ -93,14 +95,14 @@ export function useMatchRound(db: SQLiteDatabase, matchId: number | null, mode: 
       })
       .catch(() => {
         if (!cancelled) {
-          setLoaded({ id: matchId, match: null, lineups: null, placed: null });
+          setLoaded({ id: matchId, match: null, lineups: null, placed: null, failed: true });
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [db, matchId]);
+  }, [db, matchId, attempt]);
 
   const current = matchId === null ? null : loaded?.id === matchId ? loaded : undefined;
   /** Undefined while loading, null when there is no such match. */
@@ -254,8 +256,21 @@ export function useMatchRound(db: SQLiteDatabase, matchId: number | null, mode: 
       ? placeLine(bestPlace.place)
       : null;
 
+  const complete = roundIsComplete(roundEnd);
+  const bonus = timed && complete ? timeBonus(elapsedMs) : 0;
+
   return {
     match,
+    /** True when loading threw, as opposed to no such match. */
+    failed: current?.failed ?? false,
+    retry: () => {
+      setLoaded(null);
+      setAttempt((count) => count + 1);
+    },
+    openPlayer: openPlayer
+      ? { displayName: openPlayer.displayName, shirtNumber: openPlayer.shirtNumber }
+      : null,
+    bonus,
     lineups,
     placed,
     total: players.length,
@@ -271,7 +286,7 @@ export function useMatchRound(db: SQLiteDatabase, matchId: number | null, mode: 
       ? roundScore({
           mode,
           found: [...session.foundIds].map((playerId) => ({ hinted: hintedIds.has(playerId) })),
-          completed: roundIsComplete(roundEnd),
+          completed: complete,
           elapsedMs,
         })
       : null,

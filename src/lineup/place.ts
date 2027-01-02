@@ -4,7 +4,8 @@ import { parseFormationLines } from './formation';
 import { parseGrid } from './parse-grid';
 import type { PlacedMatch, PlacedSlot, PlacementSource } from './types';
 
-export const X_INSET = 0.1;
+/** Far enough in that a name fits centered under the widest shirts. */
+export const X_INSET = 0.13;
 export const Y_GOAL_INSET = 0.08;
 export const Y_HALFWAY_INSET = 0.08;
 
