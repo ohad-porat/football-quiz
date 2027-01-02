@@ -152,13 +152,13 @@ Before the redesign (code health, separate PR):
 
 Redesign:
 
-- [ ] Apply the later visual design across the Lineup flow. Details wait for that design.
-- [ ] Define shared buttons, text styles, and colors. Today each screen repeats its own, including hardcoded `rgba(...)` colors and font names.
-- [ ] Add a Back button to the match list, like the other screens have.
-- [ ] Give the match list's error screen a retry and a way back.
-- [ ] Show a load error on the match screen when loading fails. Today it says `Match not found.`
-- [ ] Add screen reader labels to the shirts on the pitch. Unfound shirts have none today. The label must not give away the player.
-- [ ] **Test:** the redesigned screens still run the M2–M6 flow on simulator.
+- [x] Apply the new visual design across the Lineup flow.
+- [x] Define shared buttons, text styles, and colors. Today each screen repeats its own, including hardcoded `rgba(...)` colors and font names.
+- [x] Add a Back button to the match list, like the other screens have.
+- [x] Give the match list's error screen a retry and a way back.
+- [x] Show a load error on the match screen when loading fails. Today it says `Match not found.`
+- [x] Add screen reader labels to the shirts on the pitch. Unfound shirts have none today. The label must not give away the player.
+- [x] **Test:** the redesigned screens still run the M2–M6 flow, tested on an Android phone.
 
 ### M8 — Coverage probe
 

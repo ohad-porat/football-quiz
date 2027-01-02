@@ -23,7 +23,7 @@
 | Paid API | **Do not pay for MVP through M7.** M8–M9: one paid month, start on **Pro**, upgrade only if needed, then cancel; free for occasional catch-up |
 | Match discovery | Browse/search + **Random** over imported set; **Classics / featured** later |
 | Modes | **Timed** and **Unlimited** |
-| Hints | Tap empty shirt, then **Hint**. First letter of the shirt name. Unlimited hints. Hint tap costs nothing; a later find of that player awards 50 |
+| Hints | Tap empty shirt, then **Show first letter**. First letter of the shirt name. Unlimited hints. Hint tap costs nothing; a later find of that player awards 50 |
 | Give up | Always available. Confirm, then finished pitch. Keep earned name points. No extra penalty. No Timed bonus |
 | Scoring | 100 per full name, 50 per hinted name. Timed bonus `max(0, 800 - 4 * floor(elapsedSeconds))` only on 22/22. Unlimited shows no score |
 | Personal records | Overall Timed top 10 of every Timed run above 0, including Give up. Unlimited has no top 10. Each future game gets its own board |
@@ -95,9 +95,9 @@
 3. Pick match: search/browse (team, season, date) or Random.
 4. See match info + both formations on a pitch (22 empty slots).
 5. Type player names in any order; forgiving matcher fills the correct slot(s).
-6. Hints: tap an empty shirt, then **Hint**, to show the first letter. A later find of that player awards 50.
+6. Hints: tap an empty shirt, then **Show first letter**, to show the first letter. A later find of that player awards 50.
 7. Give up or complete → same match screen becomes the finished pitch: full lineups, misses, Timed score. Unlimited still shows no score.
-8. Personal bests screen, opened from Home: Timed top 10 overall. Unlimited has no board. Each row shows rank, match, match date, time, score, players found, hints used, and `Gave up` on unfinished rounds. The finished pitch shows the run's place when it makes the top 10.
+8. Personal bests screen, opened from Home: Timed top 10 overall. Unlimited has no board. Each row shows rank, teams with their goals, match date, and score. Tapping a row opens the run details: result, time, hints taken and found, and how the score adds up. The finished pitch shows the run's place when it makes the top 10.
 
 ### Name matching (v1 rules)
 Accept the shirt name, the full shown name, and extra names from `scripts/content/import/curated-names.ts`.
@@ -194,8 +194,8 @@ Each milestone should end with something you can run on **simulator** and, when 
 - **Test:** force a few scores; order and place line correct; survives app restart.
 
 ### M7 — UI redesign
-- Apply the later visual design across the Lineup flow. Details wait for that design.
-- **Test:** the redesigned screens still run the M2–M6 flow on simulator.
+- One visual design across the Lineup flow, with shared fonts, colors, and components. Details are in `docs/specs/2027-01-02-m7-ui-redesign-design.md`.
+- **Test:** the redesigned screens still run the M2–M6 flow.
 
 ### M8 — Coverage probe
 - One paid API month. Probe every accessible season, including older history, for the catalog below. Aim to cover **all seasons** of every listed competition.
