@@ -7,7 +7,7 @@ import {
 } from '../progress/queries';
 import type { GameMode } from './game-mode';
 import { roundIsComplete, type RoundEnd } from './round-end';
-import { roundScore, timeBonus } from './score';
+import { FULL_NAME_POINTS, HINTED_NAME_POINTS, roundScore, timeBonus } from './score';
 
 export type FinishedRound = {
   mode: GameMode;
@@ -73,4 +73,14 @@ export function runPoints(run: LineupRun): { names: number; bonus: number | null
   }
   const bonus = timeBonus(run.durationMs);
   return { names: run.score - bonus, bonus };
+}
+
+/**
+ * `10 taken, 1 found`: every hint taken, and how many were on players found.
+ * Only the total is saved. Each hinted find costs the same, so the score gives the rest.
+ */
+export function runHints(run: LineupRun): string {
+  const lost = run.foundCount * FULL_NAME_POINTS - runPoints(run).names;
+  const found = lost / (FULL_NAME_POINTS - HINTED_NAME_POINTS);
+  return `${run.hintsUsed} taken, ${found} found`;
 }

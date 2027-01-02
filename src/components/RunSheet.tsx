@@ -5,7 +5,7 @@ import { AppText } from '@/components/AppText';
 import { BottomSheet } from '@/components/BottomSheet';
 import { formatMatchTitle, formatPlayedDate, formatShortDate } from '@/content/format';
 import type { RunGame } from '@/content/types';
-import { runPoints, runResult } from '@/lineup/personal-bests';
+import { runHints, runPoints, runResult } from '@/lineup/personal-bests';
 import { formatElapsed } from '@/lineup/score';
 import type { LineupRun } from '@/progress/queries';
 import { design } from '@/theme/design';
@@ -26,7 +26,7 @@ export function RunSheet({ visible, rank, run, game, onPlayAgain, onClose }: Pro
     { label: 'Played', value: formatPlayedDate(run.finishedAt) },
     { label: 'Result', value: runResult(run) },
     { label: 'Time', value: formatElapsed(run.durationMs) },
-    { label: 'Hints', value: String(run.hintsUsed) },
+    { label: 'Hints', value: runHints(run) },
     { label: 'Points for names', value: String(points.names) },
     ...(points.bonus === null
       ? []

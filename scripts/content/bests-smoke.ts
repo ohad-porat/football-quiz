@@ -6,6 +6,7 @@ import type { MatchSummary } from '../../src/content/types';
 import {
   buildLineupRun,
   placeLine,
+  runHints,
   runPoints,
   runResult,
   type FinishedRound,
@@ -99,5 +100,17 @@ assert(hintedPoints.bonus === 0, 'a slow finish shows a bonus of 0');
 const gaveUpPoints = runPoints(savedGaveUp);
 assert(gaveUpPoints.names === 450, 'Give up keeps its name points');
 assert(gaveUpPoints.bonus === null, 'Give up has no bonus');
+
+assert(runHints(savedFinished) === '0 taken, 0 found', 'no hints');
+assert(runHints({ id: 3, ...hinted }) === '1 taken, 1 found', 'a finished round found every hint');
+const mostlyUnfound = buildLineupRun(
+  round({
+    foundIds: players(9),
+    hintedIds: new Set([9, 10, 11, 12, 13, 14, 15, 16, 17, 18]),
+    end: 'gave-up',
+  }),
+);
+assert(mostlyUnfound !== null && mostlyUnfound.score === 850, 'only the hinted find costs points');
+assert(runHints({ id: 4, ...mostlyUnfound }) === '10 taken, 1 found', 'hints on unfound players');
 
 console.log('content bests smoke passed');
