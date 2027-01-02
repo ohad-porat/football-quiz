@@ -164,7 +164,7 @@ Each milestone should end with something you can run on **simulator** and, when 
 ### M2 — Match picker
 - Open the bundled content DB in the app and read matches and seasons through `src/content/`.
 - List/search matches (team name, season).
-- Random match from the current filter, falling back to all imported matches if the filter is empty.
+- Random match from the matches shown. Off when none are shown.
 - Match stub after a pick (teams, date, season, score).
 - **Test:** simulator shows loaded matches; find a club’s games; Random returns imported fixtures only.
 

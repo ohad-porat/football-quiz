@@ -1,19 +1,10 @@
-import type { MatchListFilters, MatchSummary } from './types';
+import type { MatchSummary } from './types';
 
-export function hasActiveFilter(filters: MatchListFilters): boolean {
-  return Boolean(filters.teamQuery?.trim()) || filters.seasonYear !== undefined;
-}
-
+/** One of the given matches, or null when there are none. */
 export function pickRandomMatch(
-  filtered: MatchSummary[],
-  allImported: MatchSummary[],
+  matches: MatchSummary[],
   random: () => number = Math.random,
 ): MatchSummary | null {
-  const pool = filtered.length > 0 ? filtered : allImported;
-  if (pool.length === 0) {
-    return null;
-  }
-
-  const index = Math.min(pool.length - 1, Math.floor(random() * pool.length));
-  return pool[index] ?? null;
+  const index = Math.min(matches.length - 1, Math.floor(random() * matches.length));
+  return matches[index] ?? null;
 }

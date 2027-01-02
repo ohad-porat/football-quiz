@@ -10,8 +10,6 @@ import type {
   Season,
 } from './types';
 
-export const COUNT_MATCHES_SQL = `SELECT COUNT(*) AS count FROM matches`;
-
 export const LIST_SEASONS_SQL = `
 SELECT DISTINCT s.year AS year
 FROM seasons s

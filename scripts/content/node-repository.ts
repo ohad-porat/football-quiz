@@ -1,7 +1,6 @@
 import type Database from 'better-sqlite3';
 
 import {
-  COUNT_MATCHES_SQL,
   GET_MATCH_CLUB_IDS_SQL,
   GET_MATCH_SQL,
   LIST_MATCH_LINEUP_PLAYERS_SQL,
@@ -24,11 +23,6 @@ import type {
   RunGame,
   Season,
 } from '../../src/content/types';
-
-export function countMatches(db: Database.Database): number {
-  const row = db.prepare(COUNT_MATCHES_SQL).get() as { count: number };
-  return row.count;
-}
 
 export function listSeasons(db: Database.Database): Season[] {
   return (db.prepare(LIST_SEASONS_SQL).all() as { year: number }[]).map(mapSeason);

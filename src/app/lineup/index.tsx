@@ -73,6 +73,7 @@ export default function LineupPickerScreen() {
   }, [db, filters, attempt]);
 
   const ready = matches !== null && looks !== null;
+  const canPickRandom = ready && matches.length > 0;
 
   function openMatch(matchId: number) {
     if (mode) {
@@ -86,7 +87,7 @@ export default function LineupPickerScreen() {
 
   async function openRandom() {
     try {
-      const picked = pickRandomMatch(await listMatches(db, filters), await listMatches(db));
+      const picked = pickRandomMatch(await listMatches(db, filters));
       if (picked) {
         openMatch(picked.id);
       }
@@ -145,7 +146,8 @@ export default function LineupPickerScreen() {
           />
           <Pressable
             accessibilityRole="button"
-            disabled={!ready}
+            accessibilityState={{ disabled: !canPickRandom }}
+            disabled={!canPickRandom}
             onPress={() => {
               void openRandom();
             }}
@@ -153,6 +155,7 @@ export default function LineupPickerScreen() {
               styles.random,
               { backgroundColor: design.primary, borderRadius: design.radius },
               pressed && styles.pressed,
+              !canPickRandom && styles.disabled,
             ]}
           >
             <Icon color={design.primaryInk} name="random" size={18} />
@@ -250,6 +253,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   pressed: { opacity: 0.8 },
+  disabled: { opacity: 0.45 },
   list: { paddingHorizontal: 16, gap: 8 },
   empty: { alignItems: 'center', gap: 16, paddingTop: 90 },
 });

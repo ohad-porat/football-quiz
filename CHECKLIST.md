@@ -178,6 +178,7 @@ Redesign:
 - [ ] Flag matches whose two sides are the same or too close, and review only those matches.
 - [ ] Keep reviewed match kits behind `kit_curated` so a re-import cannot restore a clash.
 - [ ] Keep hand fixes (names, aliases, formations, kits, and lineup starters, positions, and shirt numbers) in repo files that every import applies, so they survive a re-import or a database rebuild.
+- [ ] Check that the longest player and club names stay readable on an Android phone, on the pitch and in personal bests. Android ignores `minimumFontScale`, so long names can shrink too far.
 - [ ] Measure shipped DB size. Update snapshot checks with the larger DB: expected counts, clubs, seasons, and spot-check fixtures.
 - [ ] **Test:** re-import stays idempotent; validation fails a shipped clash; kits stay distinct; picker can filter by league and season.
 

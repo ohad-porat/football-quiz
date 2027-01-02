@@ -5,7 +5,6 @@
 import { CONTENT_DB_PATH } from './paths';
 import { openContentDb } from './db';
 import {
-  countMatches,
   getMatch,
   listMatches,
   listRunGames,
@@ -21,8 +20,6 @@ function assert(condition: unknown, message: string): asserts condition {
 const db = openContentDb(CONTENT_DB_PATH);
 
 try {
-  assert(countMatches(db) === 15, 'countMatches is 15');
-
   const all = listMatches(db);
   assert(all.length === 15, 'listMatches with no filters returns 15');
 

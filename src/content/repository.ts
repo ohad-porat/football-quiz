@@ -1,7 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import {
-  COUNT_MATCHES_SQL,
   GET_MATCH_CLUB_IDS_SQL,
   GET_MATCH_SQL,
   LIST_MATCH_LINEUP_PLAYERS_SQL,
@@ -26,11 +25,6 @@ import type {
   RunGame,
   Season,
 } from './types';
-
-export async function countMatches(db: SQLiteDatabase): Promise<number> {
-  const row = await db.getFirstAsync<{ count: number }>(COUNT_MATCHES_SQL);
-  return row?.count ?? 0;
-}
 
 export async function listSeasons(db: SQLiteDatabase): Promise<Season[]> {
   const rows = await db.getAllAsync<{ year: number }>(LIST_SEASONS_SQL);
